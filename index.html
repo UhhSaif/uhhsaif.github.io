@@ -13,9 +13,6 @@
 try {
   const theme = localStorage.getItem('portfolio-theme');
   if (theme) document.documentElement.dataset.theme = theme;
-  if (localStorage.getItem('portfolio-font') === 'system') {
-    document.documentElement.dataset.font = 'system';
-  }
 } catch {}
 </script>
 <style>
@@ -66,11 +63,7 @@ a {color:inherit;text-underline-offset:.25em}
 .shell {position:relative;width:min(820px,calc(100% - 48px));margin:auto}
 .masthead {display:flex;align-items:center;justify-content:space-between;min-height:84px;border-bottom:1px solid var(--line)}
 .wordmark {font-weight:650;text-decoration:none;letter-spacing:-.03em}
-.masthead-actions {display:flex;gap:8px;align-items:center}
-.font-toggle,.theme {width:40px;height:40px;display:grid;place-items:center;padding:0;border-radius:50%;border:1px solid var(--line);background:transparent}
-.font-toggle {font-family:Georgia,serif;font-size:16px}
-.font-toggle:hover {box-shadow:inset 0 0 0 1px var(--line)}
-.font-toggle[aria-pressed=true] {background:var(--glass)}
+.theme {width:40px;height:40px;display:grid;place-items:center;padding:0;border-radius:50%;border:1px solid var(--line);background:transparent}
 .theme-icon {width:22px;height:22px}
 .theme-disc,.theme-rays {transform-origin:12px 12px}
 .theme-disc,.theme-cutout,.theme-rays {
@@ -88,9 +81,8 @@ h1,h2 {font-family:Georgia,serif;font-weight:400;line-height:1.08;margin:0;lette
 h1 {font-size:clamp(3.1rem,9vw,5.1rem)}
 h2 {font-size:clamp(2rem,5vw,2.6rem)}
 .subtitle,.panel p {
-  font:normal 400 16px/1.75 var(--paragraph-font,Inter,-apple-system,system-ui,"Segoe UI",Helvetica,Arial,sans-serif)
+  font:normal 400 16px/1.75 Inter,-apple-system,system-ui,"Segoe UI",Helvetica,Arial,sans-serif
 }
-:root[data-font=system] {--paragraph-font:system-ui,sans-serif}
 .subtitle {color:var(--muted);margin:12px 0 0}
 .subtitle a {color:var(--ink);text-decoration:none}
 .subtitle a:hover {color:var(--accent)}
@@ -110,7 +102,48 @@ h2 {font-size:clamp(2rem,5vw,2.6rem)}
 .entry {padding:18px 0;border-bottom:1px solid var(--line)}
 .entry h3 {margin:0;font-size:1.05rem}
 .entry p {margin:4px 0 0}
-.teaser {position:relative;display:flex;align-items:end;width:100%;min-height:182px;overflow:hidden;text-align:left;border-radius:18px;border:1px solid #403937;background:#161416;color:#fcf1e7;padding:22px;isolation:isolate}
+.related-heading {margin-top:36px}
+.rocketry-heading {margin:18px 0 0;font-size:1.05rem}
+.rocketry-experience h4 {margin:0;font-size:1.05rem}
+.rocketry-experience .entry {position:relative;padding-inline-start:24px}
+.rocketry-experience .entry:first-child {border-bottom:0}
+.rocketry-experience .entry:first-child::before {
+  content:"";position:absolute;inset-block:27px -27px;inset-inline-start:4px;background:var(--line);width:1px
+}
+.rocketry-experience .entry::after {
+  content:"";position:absolute;top:24px;inset-inline-start:1px;
+  width:7px;height:7px;border:1px solid var(--accent);border-radius:50%;background:var(--paper)
+}
+.rocketry-experience .entry:first-child::after {background:var(--accent)}
+.ground-gallery-slot {width:min(100%,440px);margin-top:16px;scroll-margin-top:24px}
+.ground-gallery {margin:0;overflow:hidden;border:1px solid var(--line);border-radius:14px;background:var(--paper)}
+.ground-gallery img {
+  display:block;width:100%;height:auto;aspect-ratio:16 / 9;object-fit:contain;background:#111626
+}
+.ground-expand {display:block;width:100%;border:0;padding:0;background:none;cursor:zoom-in}
+.ground-expand:disabled {cursor:default}
+.ground-expand:focus-visible {outline-offset:-4px}
+.ground-gallery figcaption {display:none}
+.ground-lightbox .ground-gallery figcaption {
+  display:flex;justify-content:space-between;align-items:center;gap:8px 14px;
+  flex-wrap:wrap;padding:10px 12px;border-top:1px solid var(--line);font-size:.875rem
+}
+.ground-caption-count {color:var(--muted);font-variant-numeric:tabular-nums;white-space:nowrap}
+.ground-gallery-controls {display:flex;align-items:center;gap:6px}
+.ground-gallery-controls button {
+  border:1px solid var(--line);border-radius:100px;background:var(--glass);
+  min-width:40px;min-height:40px;padding:4px 10px
+}
+.ground-gallery-controls button:hover {border-color:var(--accent)}
+.ground-lightbox {
+  width:min(calc(100% - 24px),1450px,calc((100dvh - 135px) * 16 / 9));
+  max-width:none;max-height:calc(100dvh - 16px);padding:0;
+  border:0;background:transparent;color:var(--ink)
+}
+@media (max-width:560px) {.ground-lightbox {width:calc(100% - 24px)}}
+.ground-lightbox::backdrop {background:#08070be0}
+.entry .project-context {font-size:.875rem}
+.teaser {position:relative;margin-top:16px;display:flex;align-items:end;width:100%;min-height:182px;overflow:hidden;text-align:left;border-radius:18px;border:1px solid #403937;background:#161416;color:#fcf1e7;padding:22px;isolation:isolate}
 .teaser canvas {position:absolute;inset:0;width:100%;height:100%;z-index:-2}
 .teaser::after {content:"";position:absolute;inset:0;background:linear-gradient(90deg,#161416 5%,#161416d9 28%,transparent 70%);z-index:-1}
 .teaser span {display:block}
@@ -159,22 +192,19 @@ footer {display:flex;justify-content:space-between;align-items:center;margin-top
 <div class="shell">
   <header class="masthead">
     <a class="wordmark" href="#about">Saif Yusuff</a>
-    <div class="masthead-actions">
-      <button class="font-toggle" type="button" aria-label="Use Inter for paragraphs" aria-pressed="true" title="Inter: on"><span aria-hidden="true">Aa</span></button>
-      <button class="theme" type="button" aria-label="Toggle color theme" aria-pressed="false">
-        <svg class="theme-icon" viewBox="0 0 24 24" aria-hidden="true">
-          <defs>
-            <mask id="theme-crescent" maskUnits="userSpaceOnUse" x="0" y="0" width="24" height="24">
-              <rect width="24" height="24" fill="white"/>
-              <circle class="theme-cutout" cx="16" cy="8" r="7" fill="black"/>
-            </mask>
-          </defs>
-          <circle class="theme-disc" cx="12" cy="12" r="8" fill="currentColor" mask="url(#theme-crescent)"/>
-          <path class="theme-rays" d="M12 1.5v2.3m0 16.4v2.3M1.5 12h2.3m16.4 0h2.3M4.6 4.6l1.6 1.6m11.6 11.6 1.6 1.6m0-14.8-1.6 1.6M6.2 17.8l-1.6 1.6"
-            fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
-        </svg>
-      </button>
-    </div>
+    <button class="theme" type="button" aria-label="Toggle color theme" aria-pressed="false">
+      <svg class="theme-icon" viewBox="0 0 24 24" aria-hidden="true">
+        <defs>
+          <mask id="theme-crescent" maskUnits="userSpaceOnUse" x="0" y="0" width="24" height="24">
+            <rect width="24" height="24" fill="white"/>
+            <circle class="theme-cutout" cx="16" cy="8" r="7" fill="black"/>
+          </mask>
+        </defs>
+        <circle class="theme-disc" cx="12" cy="12" r="8" fill="currentColor" mask="url(#theme-crescent)"/>
+        <path class="theme-rays" d="M12 1.5v2.3m0 16.4v2.3M1.5 12h2.3m16.4 0h2.3M4.6 4.6l1.6 1.6m11.6 11.6 1.6 1.6m0-14.8-1.6 1.6M6.2 17.8l-1.6 1.6"
+          fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
+      </svg>
+    </button>
   </header>
   <main>
     <header class="hero">
@@ -201,25 +231,87 @@ footer {display:flex;justify-content:space-between;align-items:center;margin-top
     </section>
     <section class="panel" id="projects" role="tabpanel" aria-labelledby="tab-projects" tabindex="0" hidden>
       <h2>Projects</h2>
+      <article class="entry" id="safe-home">
+        <h3>Safe Home</h3>
+        <p class="project-context">HackUTD 2026 · Two awards, Best First-Time Project &amp; State Farm Track</p>
+        <p>Our team built a disaster-response prototype that relays home sensor readings over an ESP32 radio mesh when Wi-Fi is down. An operator map shows those readings alongside public hazard alerts.</p>
+        <p>I worked on MongoDB telemetry ingestion and incident handling, added NOAA radar playback to the operator map, and styled the household portal.</p>
+        <p class="project-context"><a href="https://safehomemesh.us/demo" target="_blank" rel="noopener">Try the demo</a> · <span>3D model coming soon</span></p>
+      </article>
+      <article class="entry">
+        <h3>MonteCarl0</h3>
+        <p>A market research tool that uses Monte Carlo simulation to visualize up to 10,000 possible stock price paths and their ending-price distribution.</p>
+        <p class="project-context">React · FastAPI · NumPy · <a href="https://montecarl0.onrender.com/" target="_blank" rel="noopener">Try the demo</a></p>
+      </article>
+      <article class="entry">
+        <h3>Apple Image Classifier</h3>
+        <p>Building a convolutional neural network that takes a 100 × 100 RGB image and predicts whether it shows an apple. The dataset includes apples, cherries, and tomatoes, with different varieties held out for testing.</p>
+        <p class="project-context">In progress · PyTorch · Torchvision · <a href="https://github.com/fruits-360/fruits-360-3-body-problem" target="_blank" rel="noopener">Fruits-360 dataset</a></p>
+      </article>
       <article class="entry">
         <h3>ASCII Black Hole</h3>
         <p>An interactive experiment in rendering a 3D accretion disk with text characters.</p>
-        <p><button class="space-button" type="button" data-observatory>Open the black hole</button></p>
+        <button class="teaser" type="button" data-observatory>
+          <canvas id="thumbnail" aria-hidden="true"></canvas>
+          <span><strong>Black Hole</strong><small>Explore in 3D</small></span>
+        </button>
       </article>
-      <!-- Add an entry for each project, with a repository or demo link. -->
     </section>
     <section class="panel" id="experience" role="tabpanel" aria-labelledby="tab-experience" tabindex="0" hidden>
       <h2>Work experience</h2>
       <article class="entry">
-        <h3>[Role] · [Organization]</h3>
-        <p>[Dates]</p>
-        <p>[What you worked on and what you contributed.]</p>
+        <h3>Software Developer · Meriton</h3>
+        <p>May 2026 – August 2026</p>
+        <p>Built an HR-triggered onboarding workflow that automated account provisioning across five systems, cutting processing time from 15 minutes to 15 seconds.</p>
+      </article>
+      <article class="entry">
+        <h3>AI Fellowship · Handshake</h3>
+        <p>Evaluated large language models (LLMs), large vision-language models (LVLMs), and transcription models.</p>
+      </article>
+      <article class="entry">
+        <h3>Team Member · Target</h3>
+        <p>September 2023 – November 2025</p>
+        <p>Helped customers, managed inventory, and supported daily store operations.</p>
+      </article>
+      <article class="entry">
+        <h3>Back-End Cook · Grimaldi’s Pizzeria</h3>
+        <p>Summer 2023</p>
+        <p>My first backend ran on pizza dough. Prepared food, maintained food safety standards, and supported daily kitchen operations.</p>
+      </article>
+      <h2 class="related-heading">Related experience</h2>
+      <h3 class="rocketry-heading" id="comet-rocketry">AIAA Comet Rocketry</h3>
+      <div class="rocketry-experience" role="group" aria-labelledby="comet-rocketry">
+        <article class="entry">
+          <h4>L3 Ground Station &amp; Avionics</h4>
+          <p><time datetime="2026-02">February 2026</time> – Present</p>
+          <p>Developing a Raspberry Pi ground station for an RF telemetry downlink using Digi XBee radios. The station streams GPS and flight data to a React dashboard via FastAPI and WebSockets. I bench-tested packet decoding and used signal strength, sequence gaps, and packet age to diagnose link issues.</p>
+          <div class="ground-gallery-slot" id="ground-station">
+            <figure class="ground-gallery" id="ground-gallery" aria-label="Ground station gallery">
+              <button class="ground-expand" id="ground-image-button" type="button" aria-label="Open ground station gallery">
+                <img id="ground-image" width="3840" height="2160" loading="lazy" alt="">
+              </button>
+              <figcaption>
+                <span id="ground-caption" aria-live="polite">Simulated launch · 10×</span>
+                <div class="ground-gallery-controls">
+                  <span class="ground-caption-count" id="ground-count">1 / 9</span>
+                  <button type="button" id="ground-previous" aria-label="Previous capture">‹</button>
+                  <button type="button" id="ground-next" aria-label="Next capture">›</button>
+                </div>
+              </figcaption>
+            </figure>
+          </div>
+        </article>
+        <article class="entry">
+          <h4>L1 Rocketry</h4>
+          <p>Modeled the L1 rocket in OpenRocket and ran flight simulations to study its expected behavior. I also built an ESP32 flight logger that records barometric pressure and motion data to a microSD card.</p>
+        </article>
+      </div>
+      <article class="entry">
+        <h3>F1TENTH · Dallas Formula SAE</h3>
+        <p><time datetime="2026-08">August 2026</time> – Present</p>
+        <p>Developed Python ROS 2 navigation for a 1:10-scale F1TENTH car with a Jetson Nano and LiDAR. Built PID wall following and tested Follow-the-Gap obstacle avoidance in simulation. I’m also working with Pure Pursuit for waypoint tracking and exploring LiDAR-based SLAM, Monte Carlo localization, and RRT path planning.</p>
       </article>
     </section>
-    <button class="teaser" type="button" data-observatory>
-      <canvas id="thumbnail" aria-hidden="true"></canvas>
-      <span><strong>Black Hole</strong><small>Explore in 3D</small></span>
-    </button>
   </main>
   <footer><span>Saif Yusuff</span><a href="https://github.com/UhhSaif">GitHub</a></footer>
 </div>
@@ -230,6 +322,9 @@ footer {display:flex;justify-content:space-between;align-items:center;margin-top
     <span id="viewer-help">Drag to orbit · + / − for size</span>
     <button id="reset" type="button" aria-label="Reset view" title="Reset view"><span aria-hidden="true">↺</span></button>
   </footer>
+</dialog>
+<dialog class="ground-lightbox" id="ground-lightbox" aria-label="Enlarged ground station gallery">
+  <div id="ground-lightbox-media"></div>
 </dialog>
 <script>
 const root = document.documentElement;
@@ -251,18 +346,76 @@ themeButton.onclick = () => {
 dark.addEventListener('change', updateThemeButton);
 updateThemeButton();
 
-const fontButton = document.querySelector('.font-toggle');
-function updateFontButton() {
-  const interEnabled = root.dataset.font !== 'system';
-  fontButton.setAttribute('aria-pressed', String(interEnabled));
-  fontButton.title = interEnabled ? 'Inter: on' : 'Inter: off';
+const groundCaptures = [
+  ['sim-launch-10x', 'Simulated launch · 10×', 'gif'],
+  ['01-mission-dashboard', 'Mission Dashboard'],
+  ['02-telemetry', 'Telemetry'],
+  ['03-map-tracking', 'Map & Tracking'],
+  ['04-video', 'Video tab'],
+  ['05-systems-health', 'Systems Health'],
+  ['06-mission-timeline', 'Mission Timeline'],
+  ['07-data-logs', 'Data & Logs'],
+  ['08-configuration', 'Configuration']
+];
+const groundGallery = document.getElementById('ground-gallery');
+const groundSlot = document.getElementById('ground-station');
+const groundLightbox = document.getElementById('ground-lightbox');
+const groundImage = document.getElementById('ground-image');
+const groundImageButton = document.getElementById('ground-image-button');
+let groundIndex = 0;
+
+function updateGroundGallery() {
+  const [name, label, extension = 'png'] = groundCaptures[groundIndex];
+  const theme = isDark() ? 'dark' : 'light';
+  const base = './assets/ground-station/';
+  const still = extension === 'gif' && reducedMotion.matches;
+  const file = still ? '01-mission-dashboard-' + theme + '.png' : name + '-' + theme + '.' + extension;
+  groundImage.src = base + file + (extension === 'gif' && !still ? '?v=2' : '');
+  groundImage.alt = extension === 'gif' ? 'Ground station during a simulated launch at 10× speed'
+    : label + ' screen from the simulated ground station';
+  document.getElementById('ground-caption').textContent = label;
+  document.getElementById('ground-count').textContent = (groundIndex + 1) + ' / ' + groundCaptures.length;
 }
-fontButton.onclick = () => {
-  root.dataset.font = root.dataset.font === 'system' ? 'inter' : 'system';
-  try { localStorage.setItem('portfolio-font', root.dataset.font); } catch {}
-  updateFontButton();
+
+function stepGroundGallery(direction) {
+  groundIndex = (groundIndex + direction + groundCaptures.length) % groundCaptures.length;
+  updateGroundGallery();
+}
+function enlargeGroundGallery() {
+  groundSlot.style.minHeight = groundSlot.offsetHeight + 'px';
+  const mediaSlot = document.getElementById('ground-lightbox-media');
+  if (typeof mediaSlot.moveBefore === 'function') mediaSlot.moveBefore(groundGallery,null);
+  else mediaSlot.append(groundGallery);
+  groundImageButton.disabled = true;
+  groundLightbox.showModal();
+}
+groundImageButton.onclick = enlargeGroundGallery;
+document.getElementById('ground-previous').onclick = () => stepGroundGallery(-1);
+document.getElementById('ground-next').onclick = () => stepGroundGallery(1);
+function groundArrowKeys(event) {
+  if (!['ArrowLeft','ArrowRight'].includes(event.key)) return;
+  event.preventDefault();
+  stepGroundGallery(event.key === 'ArrowLeft' ? -1 : 1);
+}
+groundLightbox.addEventListener('keydown', groundArrowKeys);
+groundLightbox.onclick = event => {
+  if (event.target === groundLightbox) groundLightbox.close();
 };
-updateFontButton();
+groundLightbox.addEventListener('close', () => {
+  if (typeof groundSlot.moveBefore === 'function') groundSlot.moveBefore(groundGallery,null);
+  else groundSlot.append(groundGallery);
+  groundSlot.style.minHeight = '';
+  groundImageButton.disabled = false;
+  groundIndex = 0;
+  updateGroundGallery();
+  groundImageButton.focus({preventScroll:true});
+});
+themeButton.addEventListener('click', updateGroundGallery);
+dark.addEventListener('change', updateGroundGallery);
+reducedMotion.addEventListener('change', updateGroundGallery);
+updateGroundGallery();
+
+
 
 const tablist = document.querySelector('.tabs');
 const tabs = [...tablist.querySelectorAll('.tab')];
@@ -376,7 +529,7 @@ readHash();
 const dialog = document.querySelector('.viewer');
 const scene = document.getElementById('scene');
 const thumbnail = document.getElementById('thumbnail');
-const initial = { yaw: -.2, pitch: .19, zoom: 1 };
+const initial = { yaw: -.24, pitch: .10, zoom: 1 };
 const view = { ...initial };
 let targetZoom = initial.zoom;
 let frame = 0;
@@ -510,22 +663,39 @@ setInterval(() => {
 }, 180);
 
 const random = randomSource(3841);
-const disk = Array.from({length:5200}, () => ({
-  radius: 1.23 + 2.43 * random() ** 1.65,
+const disk = Array.from({length:23500}, () => {
+  const radius = 1.18 + 4.6 * random() ** 1.66;
+  return {
+    radius,
+    angle: random() * Math.PI * 2,
+    height: (random() + random() - 1) * (.075 + .035 * radius),
+    speed: .47 / radius ** 1.22,
+    grain: random()
+  };
+});
+const halo = Array.from({length:14800}, () => ({
   angle: random() * Math.PI * 2,
-  height: (random() - .5) * .095,
+  spread: random() ** 1.7,
   grain: random()
 }));
-const halo = Array.from({length:3400}, () => ({
-  angle: random() * Math.PI * 2,
-  radius: 1.055 + random() ** 2.5 * .70,
+const lensAngles = Array.from({length:720}, (_, i) => {
+  const angle = i / 720 * Math.PI * 2;
+  return {angle, x:Math.cos(angle), y:Math.sin(angle)};
+});
+const stars = Array.from({length:530}, () => ({x:random(), y:random(), grain:random()}));
+const flareGrain = Array.from({length:3600}, () => ({
+  along: (random() * 2 - 1) * 4.8,
+  spread: (random() + random() - 1) * .24,
+  band: Math.floor(random() * 5) - 2,
   grain: random()
 }));
-const stars = Array.from({length:240}, () => ({x:random(), y:random(), grain:random()}));
-const glyphs = '.,:;+=*#@';
-const colors = ['#63382f','#8f4936','#b96142','#dc8353','#f5a56b','#ffd29a','#ffebc8'];
+const glyphs = ' .,:;-+=*#%@';
+const colors = [
+  '#35191b','#472022','#602628','#78302b','#913b2e','#a94c32',
+  '#be623d','#d27d4e','#eba06b','#ffc795','#ffdfba','#fff0d9','#fff9ef'
+];
 
-function draw(canvas, camera, time, preview = false) {
+function drawCinematic(canvas, camera, time, preview = false) {
   const w = canvas.clientWidth;
   const h = canvas.clientHeight;
   if (!w || !h) return;
@@ -538,84 +708,189 @@ function draw(canvas, camera, time, preview = false) {
   }
   const ctx = canvas.getContext('2d');
   ctx.setTransform(ratio,0,0,ratio,0,0);
-  ctx.fillStyle = preview ? '#161416' : '#100e11';
+  ctx.fillStyle = preview ? '#161416' : '#08070b';
   ctx.fillRect(0,0,w,h);
-  const cell = preview ? 5 : w < 520 ? 5 : 7;
-  const row = cell * 1.36;
+
+  const cell = preview ? 4.25 : Math.max(4, Math.min(w,h) / 168);
+  const row = cell * 1.33;
   const cx = w * (preview ? .73 : .5);
-  const cy = h * .5;
-  const unit = Math.min(w / (preview ? 6 : 8), h / (preview ? 3.9 : 4.9)) * camera.zoom;
-  const horizon = unit * .97;
+  const cy = h * .49;
+  const unit = Math.min(w / (preview ? 5.7 : 3.95), h / (preview ? 3.55 : 3.65)) * camera.zoom;
+  const horizon = unit;
+  const sp = Math.sin(camera.pitch);
+  const cp = Math.cos(camera.pitch);
+  const roll = -.39 + Math.sin(camera.yaw) * .22;
+  const sr = Math.sin(roll);
+  const cr = Math.cos(roll);
+  const lensWidth = 1.075 - .05 * sp * sp;
+  const lensHeight = .945 + .04 * sp * sp;
+  const arcBalance = Math.tanh(sp / .21);
   const columns = Math.ceil(w / cell);
   const rows = Math.ceil(h / row);
-  const values = new Float32Array(columns * rows);
-  const depth = new Float32Array(columns * rows).fill(-Infinity);
-  ctx.font = cell * 1.61 + 'px monospace';
+  const intensity = new Float32Array(columns * rows);
+  ctx.font = cell * 1.63 + 'px monospace';
   ctx.textAlign = 'center';
   ctx.textBaseline = 'middle';
 
-  for (const star of stars.slice(0, preview ? 95 : stars.length)) {
-    const x = ((star.x + camera.yaw * .024) % 1 + 1) % 1 * w;
-    const y = ((star.y + camera.pitch * .035) % 1 + 1) % 1 * h;
-    if (Math.hypot(x-cx,y-cy) < horizon) continue;
-    ctx.fillStyle = star.grain > .96 ? '#b69a99' : star.grain > .8 ? '#67545e' : '#403640';
-    ctx.fillText(star.grain > .96 ? '+' : '.', x, y);
+  const atmosphere = ctx.createRadialGradient(cx,cy,horizon * .8,cx,cy,unit * 3.15);
+  atmosphere.addColorStop(0,'#4a211e00');
+  atmosphere.addColorStop(.14,'#74433b79');
+  atmosphere.addColorStop(.43,'#30171936');
+  atmosphere.addColorStop(1,'#160c1400');
+  ctx.fillStyle = atmosphere;
+  ctx.fillRect(0,0,w,h);
+
+  const starCount = preview ? 115 : stars.length;
+  for (let i = 0; i < starCount; i++) {
+    const star = stars[i];
+    let x = ((star.x + camera.yaw * .019) % 1 + 1) % 1 * w - cx;
+    let y = ((star.y + camera.pitch * .032) % 1 + 1) % 1 * h - cy;
+    const distance = Math.hypot(x,y);
+    if (distance < horizon * .53) continue;
+    // A small radial displacement suggests bending in the background sky.
+    const stretch = 1 + .32 * (horizon / Math.max(distance, horizon * .65)) ** 2;
+    x *= stretch;
+    y *= stretch;
+    ctx.fillStyle = star.grain > .982 ? '#bda9aa' : star.grain > .86 ? '#67565f' : '#342e39';
+    ctx.fillText(star.grain > .982 ? '+' : '.', cx + x, cy + y);
   }
 
-  function plot(x, y, z, brightness) {
-    const col = Math.floor(x / cell);
-    const line = Math.floor(y / row);
+  ctx.fillStyle = '#060508';
+  ctx.beginPath();
+  ctx.arc(cx,cy,horizon,0,Math.PI * 2);
+  ctx.fill();
+
+  // Warm bloom at the two points where the lensed disk meets the foreground band.
+  const edgeOn = cp ** 4;
+  const flareY = sp * 1.22;
+  for (const side of [-1,1]) {
+    const x = side * lensWidth * 1.06;
+    const hotX = cx + unit * (x * cr - flareY * sr);
+    const hotY = cy + unit * (x * sr + flareY * cr);
+    const radius = unit * .83;
+    const glow = ctx.createRadialGradient(hotX,hotY,0,hotX,hotY,radius);
+    glow.addColorStop(0,'rgba(255,218,182,' + edgeOn * (side > 0 ? .31 : .24) + ')');
+    glow.addColorStop(.22,'rgba(242,166,123,' + edgeOn * .12 + ')');
+    glow.addColorStop(1,'#a65c3f00');
+    ctx.fillStyle = glow;
+    ctx.fillRect(hotX-radius,hotY-radius,radius*2,radius*2);
+  }
+
+  function plot(x, y, z, light) {
+    const px = cx + unit * (x * cr - y * sr);
+    const py = cy + unit * (x * sr + y * cr);
+    const col = Math.floor(px / cell);
+    const line = Math.floor(py / row);
     if (col < 0 || col >= columns || line < 0 || line >= rows) return;
-    const distance = Math.hypot((col+.5)*cell-cx,(line+.5)*row-cy);
-    if (distance < horizon && z < Math.sqrt(1 - (distance / horizon) ** 2)) return;
-    const index = line * columns + col;
-    if (z < depth[index] - .24 && brightness < values[index]) return;
-    depth[index] = Math.max(z, depth[index]);
-    values[index] = Math.min(1, Math.max(brightness, values[index]) + .045);
+    const dx = ((col + .5) * cell - cx) / horizon;
+    const dy = ((line + .5) * row - cy) / horizon;
+    const distanceSquared = dx * dx + dy * dy;
+    if (distanceSquared < 1 && (z < 0 || z * z < 1 - distanceSquared)) return;
+    intensity[line * columns + col] += light;
   }
 
-  // Bend the far side of the disk into arcs around the silhouette.
-  // This is an artistic lens approximation drawn in the camera plane.
-  for (const point of halo) {
-    const angle = point.angle;
-    const arc = Math.abs(Math.sin(angle));
-    const pitchEffect = Math.cos(camera.pitch);
-    const radius = point.radius * (1 + .15 * arc * pitchEffect);
-    const side = Math.sin(angle) < 0 ? 1 : .73;
-    const wisps = .7 + .3 * Math.sin(angle * 13 + point.radius * 37 + time * 1.4);
-    const light = Math.max(.05, 1.22 - (point.radius-1) * 2.1) * (.22 + .78 * arc) * side * wisps;
-    const tilt = Math.sin(camera.yaw) * .17;
-    const x = radius * Math.cos(angle);
-    const y = radius * Math.sin(angle) * (.88 + .13 * pitchEffect);
-    plot(cx + unit*(x*Math.cos(tilt)-y*Math.sin(tilt)), cy + unit*(x*Math.sin(tilt)+y*Math.cos(tilt)), -.6, light * (.65 + .35 * point.grain));
+  function plotLensedArc(x, y, radius, light, strand) {
+    const ellipticity = Math.min(1, Math.max(0, (radius - 1.02) * 4));
+    const stretchX = 1 + (lensWidth - 1) * ellipticity;
+    const stretchY = 1 + (lensHeight - 1) * ellipticity;
+    const arcX = radius * x * stretchX;
+    const arcY = radius * y * stretchY;
+
+    // The outer strands peel away from the shadow near the sides and
+    // meet the foreground band at a shallow angle.
+    const shoulder = Math.max(0, 1 - Math.abs(y) / .78);
+    const join = shoulder * shoulder * (3 - 2 * shoulder) * edgeOn * strand;
+    const diskX = Math.sign(x) * (1.23 + strand * 1.68);
+    const diskY = flareY + y * .14;
+    plot(arcX + (diskX - arcX) * join, arcY + (diskY - arcY) * join, -1,
+      light * (1 - join * .37));
   }
 
-  const sp = Math.sin(camera.pitch);
-  const cp = Math.cos(camera.pitch);
-  const roll = Math.sin(camera.yaw) * .17;
-  for (const point of disk) {
+  // Compress successive images of the far disk around the shadow. The arc
+  // widths and balance change with inclination in this artistic projection.
+  const haloCount = preview ? 3800 : halo.length;
+  for (let i = 0; i < haloCount; i++) {
+    const point = halo[i];
+    const a = point.angle;
+    const sa = Math.sin(a);
+    const ca = Math.cos(a);
+    const arcWeight = (1 - Math.sign(sa) * arcBalance) * .5;
+    const lat = Math.abs(sa);
+    const width = (.30 + .29 * arcWeight) * (.36 + .64 * cp);
+    const radius = 1.020 + point.spread * width * (.39 + .61 * lat);
+    const flow = a + time * (1.15 - point.spread * .46) + camera.yaw * .7;
+    const streak = .47 + .31 * Math.sin(point.spread * 52 + Math.sin(flow * 4) * 1.85)
+      + .18 * Math.sin(point.spread * 102 - flow * 11);
+    const ridge = Math.exp(-point.spread * 10);
+    const light = (.034 + .22 * streak + .13 * ridge) * (1 - .65 * point.spread)
+      * (.38 + .62 * lat) * (.50 + .72 * arcWeight) * (.72 + point.grain * .55);
+    plotLensedArc(ca,sa,radius,light,point.spread);
+  }
+
+  // Trace distinct strands through each lensed image of the disk.
+  const strands = [.025,.061,.105,.158,.22,.29,.37,.46,.54];
+  for (const {angle, x, y} of lensAngles) {
+    const arcWeight = (1 - Math.sign(y) * arcBalance) * .5;
+    const elevation = Math.abs(y);
+    const width = (.53 + .47 * arcWeight) * (.5 + .5 * cp) * (.34 + .66 * elevation);
+    for (const strand of strands) {
+      const ripple = .011 * Math.sin(angle * 16 - time * .9 + strand * 38);
+      const radius = 1.018 + (strand + ripple) * width;
+      const flare = .35 + .65 * Math.sin(angle * 8 + time * .48 + strand * 24) ** 2;
+      const light = .52 * (1 - strand) ** 2 * (.3 + .7 * elevation) * flare * (.48 + .52 * arcWeight);
+      plotLensedArc(x,y,radius,light,Math.min(1,strand * 1.8));
+    }
+  }
+
+  // The near side of the accretion disk passes in front of the shadow.
+  // Perspective and depth also let visitors orbit to a more face-on view.
+  const diskCount = preview ? 8500 : disk.length;
+  for (let i = 0; i < diskCount; i++) {
+    const point = disk[i];
     const r = point.radius;
-    const a = point.angle + camera.yaw + time * .75 / r ** 1.4;
-    const x = r * Math.cos(a);
-    const z = r * Math.sin(a) * cp + point.height * sp;
-    const y = r * Math.sin(a) * sp - point.height * cp;
-    const perspective = 7.5 / (7.5 - z);
-    const filament = .7 + .3 * Math.cos(r * 42 + Math.sin(a * 5 - time) * 1.6);
-    const light = (.99 - .32 * (r - 1.23)) * filament * (.55 + .45 * point.grain) * (.84 + .21 * Math.cos(a));
-    plot(cx + (x*Math.cos(roll)-y*Math.sin(roll))*unit*perspective,
-         cy + (x*Math.sin(roll)+y*Math.cos(roll))*unit*perspective, z, light);
+    const a = point.angle + camera.yaw + time * point.speed;
+    const sa = Math.sin(a);
+    const ca = Math.cos(a);
+    const wave = .026 * Math.sin(a * 5 + r * 8) + .018 * Math.sin(a * 13 - r * 4);
+    const height = point.height + wave;
+    const z = r * sa * cp + height * sp;
+    const perspective = 8.75 / (8.75 - z);
+    const x = r * ca * perspective;
+    const y = (r * sa * sp - height * cp) * perspective;
+    const bands = .55 + .29 * Math.sin(r * 45 + Math.sin(a * 5) * 1.7)
+      + .16 * Math.cos(r * 83 - a * 8);
+    const filament = bands * (.61 + .39 * Math.sin(a * 5 - r * 7) ** 2);
+    const falloff = Math.exp(-(r - 1.18) * .66);
+    const light = (.045 + .51 * filament) * falloff * (.68 + .32 * point.grain)
+      * (.94 + .17 * ca) * (z >= 0 ? 1.2 : .56);
+    plot(x,y,z,light);
   }
 
-  for (let index = 0; index < values.length; index++) {
-    const light = values[index];
-    if (!light) continue;
-    ctx.fillStyle = colors[Math.min(colors.length-1, Math.floor(light * colors.length))];
-    ctx.fillText(glyphs[Math.min(glyphs.length-1, Math.floor(light * glyphs.length))],
+  // Draw the optical streak in the foreground as a cloud of ASCII samples.
+  // It thins out at its ends and fades as the disk turns toward the viewer.
+  const flareCount = preview ? 980 : flareGrain.length;
+  for (let i = 0; i < flareCount; i++) {
+    const sample = flareGrain[i];
+    const x = sample.along;
+    const rimDistance = Math.abs(Math.abs(x) - lensWidth);
+    const hotspot = Math.exp(-rimDistance * rimDistance * 2.7);
+    const fade = Math.exp(-Math.abs(x) * .43);
+    const streak = sample.band * .026 + sample.spread * (.11 + hotspot * .65);
+    const breathe = .88 + .12 * Math.sin(time * .8 + x * 3.5);
+    const light = edgeOn * fade * (hotspot * .28 + .028) * (.38 + .62 * sample.grain) * breathe;
+    plot(x,flareY + streak,2,light);
+  }
+
+  for (let index = 0; index < intensity.length; index++) {
+    if (intensity[index] < .037) continue;
+    const light = Math.min(.999, 1 - Math.exp(-intensity[index] * (preview ? 1.85 : 2.28)));
+    ctx.fillStyle = colors[Math.floor(light * colors.length)];
+    ctx.fillText(glyphs[Math.max(1,Math.floor(light * glyphs.length))],
       (index % columns + .5) * cell, (Math.floor(index / columns) + .5) * row);
   }
 }
 
-function render() { draw(scene, view, phase); }
+function render() { drawCinematic(scene, view, phase); }
 function animate(now) {
   frame = 0;
   if (!dialog.open || reducedMotion.matches) return;
@@ -712,7 +987,7 @@ dialog.addEventListener('keydown', event => {
   else return;
   event.preventDefault();
 });
-new ResizeObserver(() => draw(thumbnail, initial, 0, true)).observe(thumbnail);
+new ResizeObserver(() => drawCinematic(thumbnail, initial, 0, true)).observe(thumbnail);
 new ResizeObserver(() => { if (dialog.open) render(); }).observe(scene);
 </script>
 </body>

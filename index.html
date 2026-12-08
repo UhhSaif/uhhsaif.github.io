@@ -84,8 +84,10 @@ h2 {font-size:clamp(2rem,5vw,2.6rem)}
   font:normal 400 16px/1.75 Inter,-apple-system,system-ui,"Segoe UI",Helvetica,Arial,sans-serif
 }
 .subtitle {color:var(--muted);margin:12px 0 0}
+.experience-link, .about-link {color:inherit;text-decoration:none}
+.about-link {font-weight:600}
 .subtitle a {color:var(--ink);text-decoration:none}
-.subtitle a:hover {color:var(--accent)}
+.subtitle a:hover, .experience-link:hover, .about-link:hover {color:var(--accent)}
 .controls {display:flex;justify-content:space-between;flex-wrap:wrap;gap:14px;align-items:center}
 .tabs {position:relative;touch-action:pan-y;user-select:none;display:flex;max-width:100%;width:max-content;padding:5px;gap:2px;border:1px solid var(--line);border-radius:100px;background:var(--glass);backdrop-filter:blur(18px);box-shadow:inset 0 1px 1px #fff3}
 .bubble {position:absolute;top:5px;bottom:5px;left:0;border-radius:100px;background:var(--pill);box-shadow:0 2px 5px #0002,inset 0 1px 1px #fff5;pointer-events:none;transition:transform .38s cubic-bezier(.22,1,.36,1),width .38s cubic-bezier(.22,1,.36,1)}
@@ -143,6 +145,9 @@ h2 {font-size:clamp(2rem,5vw,2.6rem)}
 @media (max-width:560px) {.ground-lightbox {width:calc(100% - 24px)}}
 .ground-lightbox::backdrop {background:#08070be0}
 .entry .project-context {font-size:.875rem}
+.safe-home-model {margin-top:12px}
+.safe-home-model summary {width:max-content;cursor:pointer;font-size:.875rem;font-weight:600}
+.safe-home-model iframe {display:block;width:100%;height:clamp(290px,52vw,460px);margin-top:10px;border:1px solid var(--line);border-radius:14px;background:var(--ink)}
 .teaser {position:relative;margin-top:16px;display:flex;align-items:end;width:100%;min-height:182px;overflow:hidden;text-align:left;border-radius:18px;border:1px solid #403937;background:#161416;color:#fcf1e7;padding:22px;isolation:isolate}
 .teaser canvas {position:absolute;inset:0;width:100%;height:100%;z-index:-2}
 .teaser::after {content:"";position:absolute;inset:0;background:linear-gradient(90deg,#161416 5%,#161416d9 28%,transparent 70%);z-index:-1}
@@ -227,7 +232,7 @@ footer {display:flex;justify-content:space-between;align-items:center;margin-top
     </div>
     <section class="panel" id="about" role="tabpanel" aria-labelledby="tab-about" tabindex="0">
       <h2>About me</h2>
-      <p>[Introduce yourself here. Share what you study, what you like building, and the kind of internship you’re looking for.]</p>
+      <p>Hey, I’m Saif. I’m a student at <a class="about-link" href="https://utdallas.edu/" target="_blank" rel="noopener">UT Dallas</a>, and I like building software that makes data easier to work with. I’m developing a <a class="about-link" href="#ground-station">telemetry dashboard</a> for Comet Rocketry, helped build <a class="about-link" href="#safe-home">Safe Home</a> to relay sensor readings when Wi-Fi is down, and built <a class="about-link" href="#montecarl0">MonteCarl0</a> to visualize possible stock price paths.</p>
     </section>
     <section class="panel" id="projects" role="tabpanel" aria-labelledby="tab-projects" tabindex="0" hidden>
       <h2>Projects</h2>
@@ -235,10 +240,14 @@ footer {display:flex;justify-content:space-between;align-items:center;margin-top
         <h3>Safe Home</h3>
         <p class="project-context">HackUTD 2026 · Two awards, Best First-Time Project &amp; State Farm Track</p>
         <p>Our team built a disaster-response prototype that relays home sensor readings over an ESP32 radio mesh when Wi-Fi is down. An operator map shows those readings alongside public hazard alerts.</p>
-        <p>I worked on MongoDB telemetry ingestion and incident handling, added NOAA radar playback to the operator map, and styled the household portal.</p>
-        <p class="project-context"><a href="https://safehomemesh.us/demo" target="_blank" rel="noopener">Try the demo</a> · <span>3D model coming soon</span></p>
+        <p>I worked on MongoDB telemetry ingestion and incident handling, added NOAA radar playback to the operator map, and designed the household portal.</p>
+        <p class="project-context"><a href="https://safehomemesh.us/" target="_blank" rel="noopener">Website</a></p>
+        <details class="safe-home-model" id="safe-home-model">
+          <summary>Explore the 3D model</summary>
+          <iframe title="Interactive Safe Home sensor box model" loading="lazy" sandbox="allow-scripts" referrerpolicy="no-referrer"></iframe>
+        </details>
       </article>
-      <article class="entry">
+      <article class="entry" id="montecarl0">
         <h3>MonteCarl0</h3>
         <p>A market research tool that uses Monte Carlo simulation to visualize up to 10,000 possible stock price paths and their ending-price distribution.</p>
         <p class="project-context">React · FastAPI · NumPy · <a href="https://montecarl0.onrender.com/" target="_blank" rel="noopener">Try the demo</a></p>
@@ -260,12 +269,12 @@ footer {display:flex;justify-content:space-between;align-items:center;margin-top
     <section class="panel" id="experience" role="tabpanel" aria-labelledby="tab-experience" tabindex="0" hidden>
       <h2>Work experience</h2>
       <article class="entry">
-        <h3>Software Developer · Meriton</h3>
+        <h3>Software Developer · <a class="experience-link" href="https://meriton.com/" target="_blank" rel="noopener">Meriton</a></h3>
         <p>May 2026 – August 2026</p>
         <p>Built an HR-triggered onboarding workflow that automated account provisioning across five systems, cutting processing time from 15 minutes to 15 seconds.</p>
       </article>
       <article class="entry">
-        <h3>AI Fellowship · Handshake</h3>
+        <h3>AI Fellowship · <a class="experience-link" href="https://joinhandshake.com/ai/" target="_blank" rel="noopener">Handshake</a></h3>
         <p>Evaluated large language models (LLMs), large vision-language models (LVLMs), and transcription models.</p>
       </article>
       <article class="entry">
@@ -279,7 +288,7 @@ footer {display:flex;justify-content:space-between;align-items:center;margin-top
         <p>My first backend ran on pizza dough. Prepared food, maintained food safety standards, and supported daily kitchen operations.</p>
       </article>
       <h2 class="related-heading">Related experience</h2>
-      <h3 class="rocketry-heading" id="comet-rocketry">AIAA Comet Rocketry</h3>
+      <h3 class="rocketry-heading" id="comet-rocketry"><a class="experience-link" href="https://www.aiaautd.org/" target="_blank" rel="noopener">AIAA Comet Rocketry</a></h3>
       <div class="rocketry-experience" role="group" aria-labelledby="comet-rocketry">
         <article class="entry">
           <h4>L3 Ground Station &amp; Avionics</h4>
@@ -307,7 +316,7 @@ footer {display:flex;justify-content:space-between;align-items:center;margin-top
         </article>
       </div>
       <article class="entry">
-        <h3>F1TENTH · Dallas Formula SAE</h3>
+        <h3>F1TENTH · <a class="experience-link" href="https://dallasformularacing.com/" target="_blank" rel="noopener">Dallas Formula SAE</a></h3>
         <p><time datetime="2026-08">August 2026</time> – Present</p>
         <p>Developed Python ROS 2 navigation for a 1:10-scale F1TENTH car with a Jetson Nano and LiDAR. Built PID wall following and tested Follow-the-Gap obstacle avoidance in simulation. I’m also working with Pure Pursuit for waypoint tracking and exploring LiDAR-based SLAM, Monte Carlo localization, and RRT path planning.</p>
       </article>
@@ -330,6 +339,12 @@ footer {display:flex;justify-content:space-between;align-items:center;margin-top
 const root = document.documentElement;
 const dark = matchMedia('(prefers-color-scheme: dark)');
 const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
+const safeHomeModel = document.getElementById('safe-home-model');
+safeHomeModel.addEventListener('toggle', () => {
+  if (!safeHomeModel.open) return;
+  const frame = safeHomeModel.querySelector('iframe');
+  if (!frame.hasAttribute('src')) frame.src = './assets/safe-home/model.html';
+});
 const themeButton = document.querySelector('.theme');
 function isDark() {
   return root.dataset.theme ? root.dataset.theme === 'dark' : dark.matches;
@@ -520,7 +535,13 @@ tablist.addEventListener('keydown', event => {
   event.preventDefault();
   navigate(tabs[next], true);
 });
-function readHash() { showTab(location.hash.slice(1)); }
+function readHash() {
+  const id = location.hash.slice(1);
+  const target = document.getElementById(id);
+  const panel = target?.closest('[role="tabpanel"]');
+  showTab(panel?.id ?? id);
+  if (panel && target !== panel) target.scrollIntoView({ block: 'start' });
+}
 window.addEventListener('hashchange', readHash);
 window.addEventListener('popstate', readHash);
 new ResizeObserver(placeBubble).observe(tablist);

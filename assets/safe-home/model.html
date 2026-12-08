@@ -1,0 +1,87 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline' https://endyland.com; style-src 'unsafe-inline' https://endyland.com; img-src https://endyland.com data:; connect-src https://endyland.com">
+<title>Safe Home sensor box · 3D model</title>
+<link rel="stylesheet" href="https://endyland.com/shared/models/stage.css">
+<style>
+:root {font:14px/1.4 system-ui,sans-serif;color:#241d18}
+body {margin:0;height:100dvh}
+.model-stage {width:100%;height:100%;aspect-ratio:auto}
+.model-stage canvas {position:absolute;inset:0;width:100%;height:100%;display:block}
+#model-status {
+  position:absolute;bottom:8px;left:50%;translate:-50% 0;width:max-content;
+  max-width:calc(100% - 16px);margin:0;padding:5px 10px;text-align:center;
+  pointer-events:none;background:#fcf8f2;border-radius:8px
+}
+#model-status[hidden] {display:none}
+@media (prefers-reduced-motion:reduce) {.model-stage canvas{transition:none}}
+</style>
+</head>
+<body>
+<div class="model-stage" id="sensor-box" data-model="sensor-box" aria-label="Safe Home sensor box. Click or press Enter to open it. Drag or use the arrow keys to rotate.">
+  <p id="model-status" role="status">Loading 3D model…</p>
+</div>
+<script type="module">
+const box = document.getElementById('sensor-box');
+const status = document.getElementById('model-status');
+const timeout = setTimeout(() => {
+  status.textContent = 'The interactive model is unavailable here.';
+}, 10000);
+
+try {
+  const {mountModel} = await import('https://endyland.com/shared/models/stage.js');
+  let ready = false;
+  let exploded = false;
+  let gesture = null;
+  let ignoreClick = false;
+
+  box.addEventListener('model:ready', () => {
+    clearTimeout(timeout);
+    status.hidden = true;
+    ready = true;
+  }, {once:true});
+  const stage = mountModel(box);
+
+  function toggleExplodedView() {
+    if (!ready) return;
+    exploded = !exploded;
+    stage.set('explode', exploded ? 1 : 0);
+    const action = exploded ? 'close' : 'open';
+    box.setAttribute('aria-label', 'Safe Home sensor box. Click or press Enter to ' + action
+      + ' it. Drag or use the arrow keys to rotate.');
+  }
+
+  box.addEventListener('pointerdown', event => {
+    if (!event.isPrimary || event.button !== 0) return;
+    gesture = {id:event.pointerId, x:event.clientX, y:event.clientY};
+    ignoreClick = false;
+  });
+  box.addEventListener('pointermove', event => {
+    if (gesture?.id !== event.pointerId) return;
+    if (Math.hypot(event.clientX - gesture.x,event.clientY - gesture.y) >= 6) ignoreClick = true;
+  });
+  box.addEventListener('pointerup', () => { gesture = null; });
+  box.addEventListener('pointercancel', () => {
+    gesture = null;
+    ignoreClick = true;
+  });
+  box.addEventListener('click', () => {
+    if (!ignoreClick) toggleExplodedView();
+  });
+  box.addEventListener('keydown', event => {
+    if (event.key !== 'Enter' && event.key !== ' ') return;
+    event.stopImmediatePropagation();
+    event.preventDefault();
+    if (!event.repeat) toggleExplodedView();
+  }, {capture:true});
+} catch {
+  clearTimeout(timeout);
+  status.textContent = 'The interactive model could not load.';
+}
+</script>
+</body>
+</html>

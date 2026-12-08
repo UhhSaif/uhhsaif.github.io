@@ -4,7 +4,7 @@ Open `index.html` in a browser to preview. The site uses plain HTML, CSS, and Ja
 
 ## Make it yours
 
-- In `index.html`, replace “Your Name”, the initials, and the bracketed text with your details.
+- In `index.html`, replace the remaining bracketed text with your details.
 - Add your photo next to `index.html` and follow the comment in the portrait markup. Remove `aria-hidden="true"` from the portrait wrapper if you want the portrait alt text announced.
 - The footer points to the locally configured GitHub username, `UhhSaif`. Verify the account and update the link if needed.
 - Duplicate a project or experience entry to add more. Link project titles to their GitHub repositories or demos.

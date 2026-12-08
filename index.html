@@ -3,42 +3,83 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="description" content="Personal portfolio, projects, and work experience.">
-<title>Your Name · Portfolio</title>
+<meta name="description" content="Saif Yusuff's portfolio, projects, and work experience.">
+<title>Saif Yusuff · Portfolio</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400&amp;display=swap">
+<link rel="icon" href="./favicon.svg?v=3" type="image/svg+xml">
 <script>
 try {
   const theme = localStorage.getItem('portfolio-theme');
   if (theme) document.documentElement.dataset.theme = theme;
+  if (localStorage.getItem('portfolio-font') === 'system') {
+    document.documentElement.dataset.font = 'system';
+  }
 } catch {}
 </script>
 <style>
 :root {
   color-scheme: light dark;
-  --paper:#f7f6f2; --ink:#232321; --muted:#65635e; --line:#dedcd4;
-  --glass:#e9e7e088; --pill:#fffdf8; --accent:#98562d; --portrait:#ede8df;
+  --paper:#ffffff; --star:#cbc9c6; --ink:#232321; --muted:#65635e; --line:#dedcd4;
+  --glass:#e9e7e088; --pill:#ffffff; --accent:#98562d; --portrait:#ede8df;
 }
 @media(prefers-color-scheme:dark) {
   :root:not([data-theme]) {
-    --paper:#252527; --ink:#f4f1eb; --muted:#b4b0aa; --line:#424244;
+    --paper:#252527; --star:#676369; --ink:#f4f1eb; --muted:#b4b0aa; --line:#424244;
     --glass:#343436bd; --pill:#505053; --accent:#f2ab78; --portrait:#343436;
   }
 }
 :root[data-theme=dark] {
-  color-scheme:dark; --paper:#252527; --ink:#f4f1eb; --muted:#b4b0aa; --line:#424244;
+  color-scheme:dark; --paper:#252527; --star:#676369; --ink:#f4f1eb; --muted:#b4b0aa; --line:#424244;
   --glass:#343436bd; --pill:#505053; --accent:#f2ab78; --portrait:#343436;
 }
 :root[data-theme=light] {color-scheme:light}
 * {box-sizing:border-box}
-body {margin:0;background:var(--paper);color:var(--ink);font:16px/1.65 system-ui,sans-serif}
+::selection {background:var(--ink);color:var(--paper)}
+body {position:relative;min-height:100vh;margin:0;background:var(--paper);color:var(--ink);font:16px/1.65 system-ui,sans-serif}
 button,a {-webkit-tap-highlight-color:transparent}
 button {font:inherit;color:inherit;cursor:pointer}
 a {color:inherit;text-underline-offset:.25em}
 :focus-visible {outline:2px solid var(--accent);outline-offset:4px}
 [hidden] {display:none!important}
-.shell {width:min(820px,calc(100% - 48px));margin:auto}
+.page-stars {position:absolute;inset:0;overflow:hidden;pointer-events:none;color:var(--star);font:11px/1 ui-monospace,monospace}
+.page-stars .page-star {
+  position:absolute;opacity:var(--star-opacity);
+  top:calc(var(--star-y) * 1vh);top:calc(var(--star-y) * 1svh);
+  transform:translate(
+    calc(-50% + var(--star-sway,0px) * var(--star-wander) + var(--push-x,0px)),
+    calc(-50% + var(--star-drift,0px) * var(--star-depth) + var(--push-y,0px))
+  );
+  transition:transform .26s ease-out;
+  animation:star-twinkle var(--twinkle-duration) ease-in-out var(--twinkle-delay) infinite alternate,
+            star-float var(--float-duration) ease-in-out var(--twinkle-delay) infinite alternate
+}
+@keyframes star-twinkle {
+  from {opacity:calc(var(--star-opacity) * .45)}
+  to {opacity:var(--star-opacity)}
+}
+@keyframes star-float {
+  from {translate:-2px 2px}
+  to {translate:calc(5px * var(--star-wander)) -4px}
+}
+.shell {position:relative;width:min(820px,calc(100% - 48px));margin:auto}
 .masthead {display:flex;align-items:center;justify-content:space-between;min-height:84px;border-bottom:1px solid var(--line)}
 .wordmark {font-weight:650;text-decoration:none;letter-spacing:-.03em}
-.theme {width:40px;height:40px;border-radius:50%;border:1px solid var(--line);background:transparent;font-size:19px}
+.masthead-actions {display:flex;gap:8px;align-items:center}
+.font-toggle,.theme {width:40px;height:40px;display:grid;place-items:center;padding:0;border-radius:50%;border:1px solid var(--line);background:transparent}
+.font-toggle {font-family:Georgia,serif;font-size:16px}
+.font-toggle:hover {box-shadow:inset 0 0 0 1px var(--line)}
+.font-toggle[aria-pressed=true] {background:var(--glass)}
+.theme-icon {width:22px;height:22px}
+.theme-disc,.theme-rays {transform-origin:12px 12px}
+.theme-disc,.theme-cutout,.theme-rays {
+  transition:transform .42s cubic-bezier(.22,1,.36,1),opacity .28s ease
+}
+.theme-rays {opacity:0;transform:rotate(-35deg) scale(.5)}
+.theme[aria-pressed=true] .theme-disc {transform:scale(.66)}
+.theme[aria-pressed=true] .theme-cutout {transform:translate(8px,-8px)}
+.theme[aria-pressed=true] .theme-rays {opacity:1;transform:rotate(0) scale(1)}
 .hero {padding:70px 0 45px;display:grid;grid-template-columns:124px 1fr;align-items:center;gap:32px}
 .portrait {width:124px;aspect-ratio:1;overflow:hidden;border:1px solid var(--line);border-radius:50%;background:var(--portrait);display:grid;place-items:center;color:var(--muted);font:italic 36px Georgia,serif}
 .portrait img {width:100%;height:100%;object-fit:cover}
@@ -46,11 +87,21 @@ a {color:inherit;text-underline-offset:.25em}
 h1,h2 {font-family:Georgia,serif;font-weight:400;line-height:1.08;margin:0;letter-spacing:-.05em}
 h1 {font-size:clamp(3.1rem,9vw,5.1rem)}
 h2 {font-size:clamp(2rem,5vw,2.6rem)}
+.subtitle,.panel p {
+  font:normal 400 16px/1.75 var(--paragraph-font,Inter,-apple-system,system-ui,"Segoe UI",Helvetica,Arial,sans-serif)
+}
+:root[data-font=system] {--paragraph-font:system-ui,sans-serif}
 .subtitle {color:var(--muted);margin:12px 0 0}
+.subtitle a {color:var(--ink);text-decoration:none}
+.subtitle a:hover {color:var(--accent)}
 .controls {display:flex;justify-content:space-between;flex-wrap:wrap;gap:14px;align-items:center}
-.tabs {position:relative;display:flex;max-width:100%;width:max-content;padding:5px;gap:2px;border:1px solid var(--line);border-radius:100px;background:var(--glass);backdrop-filter:blur(18px);box-shadow:inset 0 1px 1px #fff3}
+.tabs {position:relative;touch-action:pan-y;user-select:none;display:flex;max-width:100%;width:max-content;padding:5px;gap:2px;border:1px solid var(--line);border-radius:100px;background:var(--glass);backdrop-filter:blur(18px);box-shadow:inset 0 1px 1px #fff3}
 .bubble {position:absolute;top:5px;bottom:5px;left:0;border-radius:100px;background:var(--pill);box-shadow:0 2px 5px #0002,inset 0 1px 1px #fff5;pointer-events:none;transition:transform .38s cubic-bezier(.22,1,.36,1),width .38s cubic-bezier(.22,1,.36,1)}
-.tab {position:relative;white-space:nowrap;border:0;background:none;border-radius:100px;padding:8px 15px;color:var(--muted);font-size:.875rem}
+.tabs.is-dragging .bubble {transition:none}
+.tabs.is-dragging,.tabs.is-dragging .tab {cursor:grabbing}
+.tab {position:relative;display:grid;white-space:nowrap;border:0;background:none;border-radius:100px;padding:8px 15px;color:var(--muted);font-size:.875rem}
+.tab span {grid-area:1 / 1}
+.tab .tab-sizer {visibility:hidden;font-weight:650}
 .tab[aria-selected=true] {color:var(--ink);font-weight:650}
 .space-button {display:inline-flex;align-items:center;gap:9px;background:#29282b;color:#faf2e8;border:1px solid #545054;border-radius:100px;padding:8px 15px;font-size:.875rem}
 .orbit {display:inline-block;width:13px;height:13px;border:1px solid #efb78c;border-radius:50%;box-shadow:inset 0 0 3px #efb78c;transform:rotate(-25deg) scaleY(.65)}
@@ -97,33 +148,50 @@ footer {display:flex;justify-content:space-between;align-items:center;margin-top
   .tab {padding-inline:10px}
 }
 @media(prefers-reduced-motion:reduce) {
-  .bubble,.viewer #close,.viewer #reset {transition:none}
+  .page-stars .page-star {animation:none;transition:none;transform:translate(-50%,-50%)}
+  .bubble,.viewer #close,.viewer #reset,.theme-disc,.theme-cutout,.theme-rays {transition:none}
   .viewer #close:active,.viewer #reset:active {transform:none}
 }
 </style>
 </head>
 <body>
+<div class="page-stars" aria-hidden="true"></div>
 <div class="shell">
   <header class="masthead">
-    <a class="wordmark" href="#about">Your Name</a>
-    <button class="theme" type="button" aria-label="Toggle color theme" aria-pressed="false">☾</button>
+    <a class="wordmark" href="#about">Saif Yusuff</a>
+    <div class="masthead-actions">
+      <button class="font-toggle" type="button" aria-label="Use Inter for paragraphs" aria-pressed="true" title="Inter: on"><span aria-hidden="true">Aa</span></button>
+      <button class="theme" type="button" aria-label="Toggle color theme" aria-pressed="false">
+        <svg class="theme-icon" viewBox="0 0 24 24" aria-hidden="true">
+          <defs>
+            <mask id="theme-crescent" maskUnits="userSpaceOnUse" x="0" y="0" width="24" height="24">
+              <rect width="24" height="24" fill="white"/>
+              <circle class="theme-cutout" cx="16" cy="8" r="7" fill="black"/>
+            </mask>
+          </defs>
+          <circle class="theme-disc" cx="12" cy="12" r="8" fill="currentColor" mask="url(#theme-crescent)"/>
+          <path class="theme-rays" d="M12 1.5v2.3m0 16.4v2.3M1.5 12h2.3m16.4 0h2.3M4.6 4.6l1.6 1.6m11.6 11.6 1.6 1.6m0-14.8-1.6 1.6M6.2 17.8l-1.6 1.6"
+            fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
+        </svg>
+      </button>
+    </div>
   </header>
   <main>
     <header class="hero">
-      <!-- Replace the initials with <img src="portrait.jpg" alt="Your Name"> and add the photo alongside index.html. -->
-      <div class="portrait" aria-hidden="true">YN</div>
+      <!-- Replace the initials with <img src="portrait.jpg" alt="Saif Yusuff"> and add the photo alongside index.html. -->
+      <div class="portrait" aria-hidden="true">SY</div>
       <div>
         <p class="eyebrow">Portfolio</p>
-        <h1>Your Name</h1>
-        <p class="subtitle">[Your field] · [Your school or location]</p>
+        <h1>Saif Yusuff</h1>
+        <p class="subtitle">Software @ <a href="https://utdallas.edu/" target="_blank" rel="noopener">UTD</a> '28</p>
       </div>
     </header>
     <div class="controls">
       <div class="tabs" role="tablist" aria-label="Portfolio sections">
         <span class="bubble" aria-hidden="true"></span>
-        <button class="tab" id="tab-about" type="button" role="tab" aria-selected="true" aria-controls="about">About Me</button>
-        <button class="tab" id="tab-projects" type="button" role="tab" aria-selected="false" aria-controls="projects" tabindex="-1">Projects</button>
-        <button class="tab" id="tab-experience" type="button" role="tab" aria-selected="false" aria-controls="experience" tabindex="-1">Experience</button>
+        <button class="tab" id="tab-about" type="button" role="tab" aria-selected="true" aria-controls="about"><span>About Me</span><span class="tab-sizer" aria-hidden="true">About Me</span></button>
+        <button class="tab" id="tab-projects" type="button" role="tab" aria-selected="false" aria-controls="projects" tabindex="-1"><span>Projects</span><span class="tab-sizer" aria-hidden="true">Projects</span></button>
+        <button class="tab" id="tab-experience" type="button" role="tab" aria-selected="false" aria-controls="experience" tabindex="-1"><span>Experience</span><span class="tab-sizer" aria-hidden="true">Experience</span></button>
       </div>
       <button class="space-button" type="button" data-observatory><i class="orbit" aria-hidden="true"></i> Black Hole</button>
     </div>
@@ -153,7 +221,7 @@ footer {display:flex;justify-content:space-between;align-items:center;margin-top
       <span><strong>Black Hole</strong><small>Explore in 3D</small></span>
     </button>
   </main>
-  <footer><span>Your Name</span><a href="https://github.com/UhhSaif">GitHub</a></footer>
+  <footer><span>Saif Yusuff</span><a href="https://github.com/UhhSaif">GitHub</a></footer>
 </div>
 <dialog class="viewer" aria-label="Black Hole">
   <canvas id="scene" tabindex="0" aria-label="Interactive ASCII black hole" aria-describedby="viewer-help"></canvas>
@@ -172,7 +240,6 @@ function isDark() {
   return root.dataset.theme ? root.dataset.theme === 'dark' : dark.matches;
 }
 function updateThemeButton() {
-  themeButton.textContent = isDark() ? '☀' : '☾';
   themeButton.setAttribute('aria-label', isDark() ? 'Switch to light mode' : 'Switch to dark mode');
   themeButton.setAttribute('aria-pressed', String(isDark()));
 }
@@ -184,13 +251,32 @@ themeButton.onclick = () => {
 dark.addEventListener('change', updateThemeButton);
 updateThemeButton();
 
+const fontButton = document.querySelector('.font-toggle');
+function updateFontButton() {
+  const interEnabled = root.dataset.font !== 'system';
+  fontButton.setAttribute('aria-pressed', String(interEnabled));
+  fontButton.title = interEnabled ? 'Inter: on' : 'Inter: off';
+}
+fontButton.onclick = () => {
+  root.dataset.font = root.dataset.font === 'system' ? 'inter' : 'system';
+  try { localStorage.setItem('portfolio-font', root.dataset.font); } catch {}
+  updateFontButton();
+};
+updateFontButton();
+
 const tablist = document.querySelector('.tabs');
 const tabs = [...tablist.querySelectorAll('.tab')];
 const bubble = tablist.querySelector('.bubble');
+let tabDrag = null;
+let suppressTabClick = false;
+function positionBubble(left, width) {
+  bubble.style.width = width + 'px';
+  bubble.style.transform = 'translateX(' + left + 'px)';
+}
 function placeBubble() {
+  if (tabDrag?.active) return;
   const tab = tablist.querySelector('[aria-selected=true]');
-  bubble.style.width = tab.offsetWidth + 'px';
-  bubble.style.transform = 'translateX(' + tab.offsetLeft + 'px)';
+  positionBubble(tab.offsetLeft, tab.offsetWidth);
 }
 function showTab(id, focus = false) {
   const current = tabs.find(tab => tab.getAttribute('aria-controls') === id) || tabs[0];
@@ -208,7 +294,68 @@ function navigate(tab, focus = false) {
   if (location.hash !== '#' + id) history.pushState(null, '', '#' + id);
   showTab(id, focus);
 }
-for (const tab of tabs) tab.onclick = () => navigate(tab);
+for (const tab of tabs) {
+  tab.onclick = event => {
+    if (!suppressTabClick || event.detail === 0) navigate(tab);
+  };
+}
+
+tablist.addEventListener('pointerdown', event => {
+  const tab = event.target.closest('.tab');
+  if (!tab || !event.isPrimary || event.button !== 0 || tabDrag) return;
+  suppressTabClick = false;
+  const selected = tablist.querySelector('[aria-selected=true]');
+  tabDrag = {
+    id:event.pointerId,
+    startX:event.clientX,
+    startY:event.clientY,
+    center:tab.offsetLeft + tab.offsetWidth / 2,
+    nearest:selected,
+    active:false
+  };
+});
+tablist.addEventListener('pointermove', event => {
+  if (tabDrag?.id !== event.pointerId) return;
+  const dx = event.clientX - tabDrag.startX;
+  if (!tabDrag.active) {
+    if (Math.abs(dx) < 6 || Math.abs(dx) < Math.abs(event.clientY - tabDrag.startY)) return;
+    tabDrag.active = true;
+    suppressTabClick = true;
+    tablist.setPointerCapture(event.pointerId);
+    tablist.classList.add('is-dragging');
+  }
+
+  const centers = tabs.map(tab => tab.offsetLeft + tab.offsetWidth / 2);
+  const center = Math.max(centers[0], Math.min(centers.at(-1), tabDrag.center + dx));
+  const rightIndex = Math.max(1, centers.findIndex(value => value >= center));
+  const leftIndex = rightIndex - 1;
+  const fraction = (center - centers[leftIndex]) / (centers[rightIndex] - centers[leftIndex]);
+  const width = tabs[leftIndex].offsetWidth
+    + fraction * (tabs[rightIndex].offsetWidth - tabs[leftIndex].offsetWidth);
+  positionBubble(center - width / 2, width);
+  const nearest = tabs[fraction < .5 ? leftIndex : rightIndex];
+  if (nearest !== tabDrag.nearest) {
+    tabDrag.nearest = nearest;
+    showTab(nearest.getAttribute('aria-controls'));
+  }
+});
+function finishTabDrag(event) {
+  if (tabDrag?.id !== event.pointerId) return;
+  const {active, nearest} = tabDrag;
+  tabDrag = null;
+  if (!active) return;
+  tablist.classList.remove('is-dragging');
+  navigate(nearest, event.type === 'pointerup');
+}
+tablist.addEventListener('pointerup', finishTabDrag);
+tablist.addEventListener('pointercancel', finishTabDrag);
+tablist.addEventListener('lostpointercapture', event => {
+  if (event.target === tablist) finishTabDrag(event);
+});
+tablist.addEventListener('pointerleave', event => {
+  if (!tabDrag?.active) finishTabDrag(event);
+});
+
 document.querySelector('.wordmark').onclick = event => {
   event.preventDefault();
   navigate(tabs[0]);
@@ -244,6 +391,124 @@ function randomSource(seed) {
     return seed / 4294967296;
   };
 }
+const pageStars = document.querySelector('.page-stars');
+const starRandom = randomSource(467);
+const pageStarGlyphs = '.,:+*x';
+const backgroundStars = Array.from({length:61}, () => {
+  const star = document.createElement('span');
+  star.className = 'page-star';
+  star.textContent = pageStarGlyphs[Math.floor(starRandom() * pageStarGlyphs.length)];
+  star.style.left = (2 + starRandom() * 96) + '%';
+  star.style.setProperty('--star-y', 2 + starRandom() * 96);
+  star.style.fontSize = (8 + starRandom() * 5) + 'px';
+  const depth = .25 + starRandom() * .75;
+  star.style.setProperty('--star-depth', depth);
+  star.style.setProperty('--float-duration', (6 + depth * 5) + 's');
+  star.style.setProperty('--star-wander', starRandom() * 2 - 1);
+  star.style.setProperty('--star-opacity', .3 + starRandom() * .46);
+  star.style.setProperty('--twinkle-duration', (1.5 + starRandom() * 4) + 's');
+  star.style.setProperty('--twinkle-delay', (-starRandom() * 5) + 's');
+  pageStars.append(star);
+  return {
+    element:star, depth, wander:Number(star.style.getPropertyValue('--star-wander')),
+    lastCursorChange:0
+  };
+});
+
+function changeStarGlyph(star = backgroundStars[Math.floor(Math.random() * backgroundStars.length)].element) {
+  const next = pageStarGlyphs.indexOf(star.textContent) + 1
+    + Math.floor(Math.random() * (pageStarGlyphs.length - 1));
+  star.textContent = pageStarGlyphs[next % pageStarGlyphs.length];
+}
+
+let scrollFrame = 0;
+let lastGlyphScroll = window.scrollY;
+let starDrift = 0;
+let starSway = 0;
+let starCursor = null;
+let cursorTravel = 0;
+let cursorFrame = 0;
+let pushedStars = new Set();
+
+function updateStarRepulsion(now) {
+  cursorFrame = 0;
+  const travel = cursorTravel;
+  cursorTravel = 0;
+  const next = new Set();
+  if (starCursor && !reducedMotion.matches && !dialog.open) {
+    const bounds = pageStars.getBoundingClientRect();
+    const pushes = [];
+    for (const star of backgroundStars) {
+      const {element, depth, wander} = star;
+      const dx = bounds.left + element.offsetLeft + starSway * wander - starCursor.x;
+      const dy = bounds.top + element.offsetTop + starDrift * depth - starCursor.y;
+      const distance = Math.hypot(dx, dy);
+      if (distance < 105 && travel > 0) {
+        const interval = travel > 12 ? 95 : 210;
+        if (now - star.lastCursorChange >= interval) {
+          changeStarGlyph(element);
+          star.lastCursorChange = now;
+        }
+      }
+      if (distance >= 86) continue;
+      const force = 16 * (1 - distance / 86) ** 2;
+      const angle = Math.atan2(dy, dx);
+      pushes.push([element, Math.cos(angle) * force, Math.sin(angle) * force]);
+    }
+    for (const [element, x, y] of pushes) {
+      element.style.setProperty('--push-x', x + 'px');
+      element.style.setProperty('--push-y', y + 'px');
+      next.add(element);
+    }
+  }
+  for (const element of pushedStars) {
+    if (next.has(element)) continue;
+    element.style.removeProperty('--push-x');
+    element.style.removeProperty('--push-y');
+  }
+  pushedStars = next;
+}
+function requestStarRepulsion() {
+  if (!cursorFrame) cursorFrame = requestAnimationFrame(updateStarRepulsion);
+}
+function releaseStars() {
+  starCursor = null;
+  requestStarRepulsion();
+}
+window.addEventListener('pointermove', event => {
+  if (event.pointerType === 'touch' || reducedMotion.matches || dialog.open) return;
+  if (starCursor) cursorTravel += Math.hypot(event.clientX - starCursor.x, event.clientY - starCursor.y);
+  starCursor = {x:event.clientX, y:event.clientY};
+  requestStarRepulsion();
+}, {passive:true});
+document.documentElement.addEventListener('pointerleave', releaseStars);
+window.addEventListener('blur', releaseStars);
+reducedMotion.addEventListener('change', releaseStars);
+
+function updateStarDrift() {
+  scrollFrame = 0;
+  const y = window.scrollY;
+  starDrift = Math.min(100, y * .26);
+  starSway = Math.sin(y / 120) * 20;
+  pageStars.style.setProperty('--star-drift', starDrift + 'px');
+  pageStars.style.setProperty('--star-sway', starSway + 'px');
+  if (starCursor) requestStarRepulsion();
+  if (Math.abs(y - lastGlyphScroll) >= 22 && !reducedMotion.matches) {
+    changeStarGlyph();
+    changeStarGlyph();
+    lastGlyphScroll = y;
+  }
+}
+window.addEventListener('scroll', () => {
+  if (!scrollFrame && !reducedMotion.matches) scrollFrame = requestAnimationFrame(updateStarDrift);
+}, {passive:true});
+updateStarDrift();
+setInterval(() => {
+  if (document.hidden || reducedMotion.matches || dialog.open) return;
+  changeStarGlyph();
+  changeStarGlyph();
+}, 180);
+
 const random = randomSource(3841);
 const disk = Array.from({length:5200}, () => ({
   radius: 1.23 + 2.43 * random() ** 1.65,
@@ -393,6 +658,7 @@ for (const button of document.querySelectorAll('[data-observatory]')) {
   button.onclick = () => {
     opener = button;
     dialog.showModal();
+    releaseStars();
     document.body.style.overflow = 'hidden';
     render();
     updateMotion();

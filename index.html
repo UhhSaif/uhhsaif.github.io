@@ -703,7 +703,13 @@ const lensAngles = Array.from({length:720}, (_, i) => {
   const angle = i / 720 * Math.PI * 2;
   return {angle, x:Math.cos(angle), y:Math.sin(angle)};
 });
-const stars = Array.from({length:530}, () => ({x:random(), y:random(), grain:random()}));
+const skyRandom = randomSource(1942);
+const stars = Array.from({length:2100}, () => {
+  const longitude = skyRandom() * Math.PI * 2;
+  const y = skyRandom() * 2 - 1;
+  const radius = Math.sqrt(1 - y * y);
+  return {x:radius * Math.cos(longitude), y, z:radius * Math.sin(longitude), grain:skyRandom()};
+});
 const flareGrain = Array.from({length:3600}, () => ({
   along: (random() * 2 - 1) * 4.8,
   spread: (random() + random() - 1) * .24,
@@ -740,12 +746,14 @@ function drawCinematic(canvas, camera, time, preview = false) {
   const horizon = unit;
   const sp = Math.sin(camera.pitch);
   const cp = Math.cos(camera.pitch);
-  const roll = -.39 + Math.sin(camera.yaw) * .22;
+  const roll = .02065 + Math.sin(camera.yaw) * .22;
   const sr = Math.sin(roll);
   const cr = Math.cos(roll);
   const lensWidth = 1.075 - .05 * sp * sp;
   const lensHeight = .945 + .04 * sp * sp;
-  const arcBalance = Math.tanh(sp / .21);
+  const edge = Math.abs(cp);
+  const inclination = sp * cp;
+  const arcBalance = Math.tanh(inclination / .23);
   const columns = Math.ceil(w / cell);
   const rows = Math.ceil(h / row);
   const intensity = new Float32Array(columns * rows);
@@ -761,19 +769,45 @@ function drawCinematic(canvas, camera, time, preview = false) {
   ctx.fillStyle = atmosphere;
   ctx.fillRect(0,0,w,h);
 
-  const starCount = preview ? 115 : stars.length;
-  for (let i = 0; i < starCount; i++) {
-    const star = stars[i];
-    let x = ((star.x + camera.yaw * .019) % 1 + 1) % 1 * w - cx;
-    let y = ((star.y + camera.pitch * .032) % 1 + 1) % 1 * h - cy;
+  // Project the same spherical starfield at every angle, including over the poles.
+  const skyFocal = h * .77 * camera.zoom;
+  const lensRadius = horizon * 1.22;
+  const yawSin = Math.sin(camera.yaw);
+  const yawCos = Math.cos(camera.yaw);
+  for (const star of stars) {
+    if (preview && star.grain < .65) continue;
+    const forward = star.x * yawCos + star.z * yawSin;
+    const depth = forward * cp + star.y * sp;
+    if (depth < .16) continue;
+    const skyX = (star.z * yawCos - star.x * yawSin) * skyFocal / depth;
+    const skyY = (forward * sp - star.y * cp) * skyFocal / depth;
+    const x = skyX * cr - skyY * sr;
+    const y = skyX * sr + skyY * cr;
     const distance = Math.hypot(x,y);
-    if (distance < horizon * .53) continue;
-    // A small radial displacement suggests bending in the background sky.
-    const stretch = 1 + .32 * (horizon / Math.max(distance, horizon * .65)) ** 2;
-    x *= stretch;
-    y *= stretch;
-    ctx.fillStyle = star.grain > .982 ? '#bda9aa' : star.grain > .86 ? '#67565f' : '#342e39';
-    ctx.fillText(star.grain > .982 ? '+' : '.', cx + x, cy + y);
+    if (distance < .01) continue;
+
+    // A point lens splits a source into two images. The fainter image is
+    // visible only when it falls outside the black hole's shadow.
+    const separation = Math.hypot(distance, 2 * lensRadius);
+    const primary = (distance + separation) * .5;
+    const secondary = (distance - separation) * .5;
+    const angle = Math.atan2(y,x);
+    const bright = star.grain > .88;
+    const bend = Math.exp(-distance / (lensRadius * .60));
+    ctx.fillStyle = bright ? '#d4c4cd' : star.grain > .56 ? '#847383' : '#504652';
+    ctx.fillText(bright ? '+' : '.', cx + x * primary / distance, cy + y * primary / distance);
+    if (bright && bend > .24) {
+      ctx.fillStyle = '#9b859b';
+      for (const offset of [-.11,-.055,.055,.11]) {
+        const arcAngle = angle + offset * bend * 2;
+        ctx.fillText(Math.abs(offset) < .08 ? ':' : '.',
+          cx + Math.cos(arcAngle) * primary, cy + Math.sin(arcAngle) * primary);
+      }
+    }
+    if (-secondary > horizon && (bright || star.grain > .55)) {
+      ctx.fillStyle = bright ? '#aa96ac' : '#67566d';
+      ctx.fillText(bright ? ':' : '.', cx + x * secondary / distance, cy + y * secondary / distance);
+    }
   }
 
   ctx.fillStyle = '#060508';
@@ -783,7 +817,7 @@ function drawCinematic(canvas, camera, time, preview = false) {
 
   // Warm bloom at the two points where the lensed disk meets the foreground band.
   const edgeOn = cp ** 4;
-  const flareY = sp * 1.22;
+  const flareY = inclination * 1.22;
   for (const side of [-1,1]) {
     const x = side * lensWidth * 1.06;
     const hotX = cx + unit * (x * cr - flareY * sr);
@@ -815,7 +849,7 @@ function drawCinematic(canvas, camera, time, preview = false) {
     const stretchX = 1 + (lensWidth - 1) * ellipticity;
     const stretchY = 1 + (lensHeight - 1) * ellipticity;
     const arcX = radius * x * stretchX;
-    const arcY = radius * y * stretchY;
+    const arcY = radius * y * stretchY + inclination * strand * .29;
 
     // The outer strands peel away from the shadow near the sides and
     // meet the foreground band at a shallow angle.
@@ -837,9 +871,9 @@ function drawCinematic(canvas, camera, time, preview = false) {
     const ca = Math.cos(a);
     const arcWeight = (1 - Math.sign(sa) * arcBalance) * .5;
     const lat = Math.abs(sa);
-    const width = (.30 + .29 * arcWeight) * (.36 + .64 * cp);
+    const width = (.30 + .29 * arcWeight) * (.36 + .64 * edge);
     const radius = 1.020 + point.spread * width * (.39 + .61 * lat);
-    const flow = a + time * (1.15 - point.spread * .46) + camera.yaw * .7;
+    const flow = a + time * (1.15 - point.spread * .46) + camera.yaw;
     const streak = .47 + .31 * Math.sin(point.spread * 52 + Math.sin(flow * 4) * 1.85)
       + .18 * Math.sin(point.spread * 102 - flow * 11);
     const ridge = Math.exp(-point.spread * 10);
@@ -853,7 +887,7 @@ function drawCinematic(canvas, camera, time, preview = false) {
   for (const {angle, x, y} of lensAngles) {
     const arcWeight = (1 - Math.sign(y) * arcBalance) * .5;
     const elevation = Math.abs(y);
-    const width = (.53 + .47 * arcWeight) * (.5 + .5 * cp) * (.34 + .66 * elevation);
+    const width = (.53 + .47 * arcWeight) * (.5 + .5 * edge) * (.34 + .66 * elevation);
     for (const strand of strands) {
       const ripple = .011 * Math.sin(angle * 16 - time * .9 + strand * 38);
       const radius = 1.018 + (strand + ripple) * width;
@@ -968,8 +1002,9 @@ dialog.addEventListener('close', () => {
   opener?.focus();
 });
 function rotate(dx, dy) {
-  view.yaw += dx;
-  view.pitch = Math.max(-1.45, Math.min(1.45, view.pitch + dy));
+  const turn = Math.PI * 2;
+  view.yaw = (view.yaw + dx) % turn;
+  view.pitch = (view.pitch + dy) % turn;
   render();
 }
 function zoom(factor) {

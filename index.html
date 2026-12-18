@@ -155,10 +155,20 @@ h2 {font-size:clamp(2rem,5vw,2.6rem)}
 footer {display:flex;justify-content:space-between;align-items:center;margin-top:28px;padding:17px 0 25px;border-top:1px solid var(--line);color:var(--muted);font-size:.875rem}
 .shell > footer {flex-wrap:wrap;gap:12px}
 .footer-links {display:flex;align-items:center;justify-content:flex-end;flex-wrap:wrap;gap:16px}
-.footer-email {white-space:nowrap}
-.footer-email .email-address {display:none}
-.footer-email:is(:hover,:focus-visible) .email-label {display:none}
-.footer-email:is(:hover,:focus-visible) .email-address {display:inline}
+.footer-email {
+  position:relative;display:inline-block;white-space:nowrap;overflow:hidden;
+  width:var(--email-label-width,2.4em);height:1.65em;
+  transition:width .35s cubic-bezier(.22,1,.36,1);
+}
+.footer-email span {
+  position:absolute;inset-block:0;right:0;width:max-content;
+  white-space:nowrap;transition:opacity .2s ease;
+}
+.footer-email .email-label {opacity:1}
+.footer-email .email-address {opacity:0}
+.footer-email:is(:hover,:focus-visible) {width:var(--email-address-width,14em)}
+.footer-email:is(:hover,:focus-visible) .email-label {opacity:0}
+.footer-email:is(:hover,:focus-visible) .email-address {opacity:1}
 .viewer {position:fixed;inset:0;width:100%;height:100%;max-width:none;max-height:none;margin:0;padding:0;border:0;background:#100e11;color:#fff1e6}
 .viewer::backdrop {background:#100e11}
 .viewer canvas {position:absolute;width:100%;height:100%;inset:0;touch-action:none;cursor:grab}
@@ -192,7 +202,7 @@ footer {display:flex;justify-content:space-between;align-items:center;margin-top
 }
 @media(prefers-reduced-motion:reduce) {
   .page-stars .page-star {animation:none;transition:none;transform:translate(-50%,-50%)}
-  .bubble,.viewer #close,.viewer #reset,.theme-disc,.theme-cutout,.theme-rays {transition:none}
+  .bubble,.viewer #close,.viewer #reset,.theme-disc,.theme-cutout,.theme-rays,.footer-email,.footer-email span {transition:none}
   .viewer #close:active,.viewer #reset:active {transform:none}
 }
 </style>
@@ -349,6 +359,17 @@ footer {display:flex;justify-content:space-between;align-items:center;margin-top
 const root = document.documentElement;
 const dark = matchMedia('(prefers-color-scheme: dark)');
 const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
+const footerEmail = document.querySelector('.footer-email');
+const emailLabel = footerEmail.querySelector('.email-label');
+const emailAddress = footerEmail.querySelector('.email-address');
+function measureEmailLink() {
+  footerEmail.style.setProperty('--email-label-width', emailLabel.getBoundingClientRect().width + 'px');
+  footerEmail.style.setProperty('--email-address-width', emailAddress.getBoundingClientRect().width + 'px');
+}
+measureEmailLink();
+const emailResizeObserver = new ResizeObserver(measureEmailLink);
+emailResizeObserver.observe(emailLabel);
+emailResizeObserver.observe(emailAddress);
 const safeHomeModel = document.getElementById('safe-home-model');
 safeHomeModel.addEventListener('toggle', () => {
   if (!safeHomeModel.open) return;

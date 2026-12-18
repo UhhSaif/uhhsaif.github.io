@@ -43,7 +43,6 @@ a {color:inherit;text-underline-offset:.25em}
 .page-stars {position:absolute;inset:0;overflow:hidden;pointer-events:none;color:var(--star);font:11px/1 ui-monospace,monospace}
 .page-stars .page-star {
   position:absolute;opacity:var(--star-opacity);
-  top:calc(var(--star-y) * 1vh);top:calc(var(--star-y) * 1svh);
   transform:translate(
     calc(-50% + var(--star-sway,0px) * var(--star-wander) + var(--push-x,0px)),
     calc(-50% + var(--star-drift,0px) * var(--star-depth) + var(--push-y,0px))
@@ -161,6 +160,7 @@ footer {display:flex;justify-content:space-between;align-items:center;margin-top
 .viewer canvas:active {cursor:grabbing}
 .viewer header,.viewer footer {position:absolute;inset-inline:0;display:flex;gap:12px;justify-content:space-between;padding:clamp(16px,4vw,45px);pointer-events:none}
 .viewer header {top:0;justify-content:flex-end;background:linear-gradient(#100e11,transparent)}
+.viewer #viewer-help {margin-inline-end:auto}
 .viewer footer {bottom:0;margin:0;border:0;color:#ddc6b9;background:linear-gradient(transparent,#100e11);align-items:end}
 .viewer button {pointer-events:auto;background:#292429;border:1px solid #655653;border-radius:100px;padding:7px 13px;font-size:.875rem;white-space:nowrap}
 .viewer #reset,.viewer #close {width:40px;height:40px;padding:0;font-size:24px;line-height:1;flex-shrink:0}
@@ -257,6 +257,11 @@ footer {display:flex;justify-content:space-between;align-items:center;margin-top
         <p>Building a convolutional neural network that takes a 100 × 100 RGB image and predicts whether it shows an apple. The dataset includes apples, cherries, and tomatoes, with different varieties held out for testing.</p>
         <p class="project-context">In progress · PyTorch · Torchvision · <a href="https://github.com/fruits-360/fruits-360-3-body-problem" target="_blank" rel="noopener">Fruits-360 dataset</a></p>
       </article>
+      <article class="entry" id="hand-tracking-cursor">
+        <h3>Hand-Tracking Cursor</h3>
+        <p>A webcam-based cursor controller that follows your index finger and registers a click when you pinch your thumb and index finger together.</p>
+        <p class="project-context">Python · OpenCV · MediaPipe · PyAutoGUI · <a href="https://github.com/UhhSaif/HandTrackingCursor" target="_blank" rel="noopener">GitHub</a></p>
+      </article>
       <article class="entry">
         <h3>ASCII Black Hole</h3>
         <p>An interactive experiment in rendering a 3D accretion disk with text characters.</p>
@@ -329,6 +334,7 @@ footer {display:flex;justify-content:space-between;align-items:center;margin-top
   <header><button id="close" type="button" aria-label="Close" title="Close" autofocus><span class="close-icon" aria-hidden="true"></span></button></header>
   <footer>
     <span id="viewer-help">Drag to orbit · + / − for size</span>
+    <button id="switch-version" type="button">V2 · Switch to V3</button>
     <button id="reset" type="button" aria-label="Reset view" title="Reset view"><span aria-hidden="true">↺</span></button>
   </footer>
 </dialog>
@@ -550,9 +556,13 @@ readHash();
 const dialog = document.querySelector('.viewer');
 const scene = document.getElementById('scene');
 const thumbnail = document.getElementById('thumbnail');
+const versionSwitch = document.getElementById('switch-version');
+let viewerVersion = 2;
 const initial = { yaw: -.24, pitch: .10, zoom: 1 };
 const view = { ...initial };
 let targetZoom = initial.zoom;
+let targetYaw = initial.yaw;
+let targetPitch = initial.pitch;
 let frame = 0;
 let lastTime = 0;
 let phase = 0;
@@ -566,30 +576,42 @@ function randomSource(seed) {
   };
 }
 const pageStars = document.querySelector('.page-stars');
-const starRandom = randomSource(467);
 const pageStarGlyphs = '.,:+*x';
-const backgroundStars = Array.from({length:61}, () => {
-  const star = document.createElement('span');
-  star.className = 'page-star';
-  star.textContent = pageStarGlyphs[Math.floor(starRandom() * pageStarGlyphs.length)];
-  star.style.left = (2 + starRandom() * 96) + '%';
-  star.style.setProperty('--star-y', 2 + starRandom() * 96);
-  star.style.fontSize = (8 + starRandom() * 5) + 'px';
-  const depth = .25 + starRandom() * .75;
-  star.style.setProperty('--star-depth', depth);
-  star.style.setProperty('--float-duration', (6 + depth * 5) + 's');
-  star.style.setProperty('--star-wander', starRandom() * 2 - 1);
-  star.style.setProperty('--star-opacity', .3 + starRandom() * .46);
-  star.style.setProperty('--twinkle-duration', (1.5 + starRandom() * 4) + 's');
-  star.style.setProperty('--twinkle-delay', (-starRandom() * 5) + 's');
-  pageStars.append(star);
-  return {
-    element:star, depth, wander:Number(star.style.getPropertyValue('--star-wander')),
-    lastCursorChange:0
-  };
-});
+const backgroundStars = [];
+const starBandHeight = 760;
+const starsPerBand = 61;
 
-function changeStarGlyph(star = backgroundStars[Math.floor(Math.random() * backgroundStars.length)].element) {
+function syncPageStars() {
+  const count = Math.ceil(pageStars.clientHeight / starBandHeight) * starsPerBand;
+  const fragment = document.createDocumentFragment();
+  while (backgroundStars.length < count) {
+    const star = document.createElement('span');
+    const x = .02 + Math.random() * .96;
+    const y = (backgroundStars.length + Math.random()) * starBandHeight / starsPerBand;
+    const depth = .25 + Math.random() * .75;
+    const wander = Math.random() * 2 - 1;
+    star.className = 'page-star';
+    star.textContent = pageStarGlyphs[Math.floor(Math.random() * pageStarGlyphs.length)];
+    star.style.left = x * 100 + '%';
+    star.style.top = y + 'px';
+    star.style.fontSize = (8 + Math.random() * 5) + 'px';
+    star.style.setProperty('--star-depth', depth);
+    star.style.setProperty('--float-duration', (6 + depth * 5) + 's');
+    star.style.setProperty('--star-wander', wander);
+    star.style.setProperty('--star-opacity', .3 + Math.random() * .46);
+    star.style.setProperty('--twinkle-duration', (1.5 + Math.random() * 4) + 's');
+    star.style.setProperty('--twinkle-delay', (-Math.random() * 5) + 's');
+    fragment.append(star);
+    backgroundStars.push({element:star, x, y, depth, wander, lastCursorChange:0});
+  }
+  pageStars.append(fragment);
+  while (backgroundStars.length > count) backgroundStars.pop().element.remove();
+}
+syncPageStars();
+new ResizeObserver(syncPageStars).observe(pageStars);
+
+function changeStarGlyph(star = backgroundStars[Math.floor(Math.random() * backgroundStars.length)]?.element) {
+  if (!star) return;
   const next = pageStarGlyphs.indexOf(star.textContent) + 1
     + Math.floor(Math.random() * (pageStarGlyphs.length - 1));
   star.textContent = pageStarGlyphs[next % pageStarGlyphs.length];
@@ -613,9 +635,10 @@ function updateStarRepulsion(now) {
     const bounds = pageStars.getBoundingClientRect();
     const pushes = [];
     for (const star of backgroundStars) {
-      const {element, depth, wander} = star;
-      const dx = bounds.left + element.offsetLeft + starSway * wander - starCursor.x;
-      const dy = bounds.top + element.offsetTop + starDrift * depth - starCursor.y;
+      const {element, x, y, depth, wander} = star;
+      const dy = bounds.top + y + starDrift * depth - starCursor.y;
+      if (Math.abs(dy) >= 105) continue;
+      const dx = bounds.left + x * bounds.width + starSway * wander - starCursor.x;
       const distance = Math.hypot(dx, dy);
       if (distance < 105 && travel > 0) {
         const interval = travel > 12 ? 95 : 210;
@@ -717,12 +740,18 @@ const flareGrain = Array.from({length:3600}, () => ({
   grain: random()
 }));
 const glyphs = ' .,:;-+=*#%@';
-const colors = [
+const v2Colors = [
   '#35191b','#472022','#602628','#78302b','#913b2e','#a94c32',
   '#be623d','#d27d4e','#eba06b','#ffc795','#ffdfba','#fff0d9','#fff9ef'
 ];
+const v3Colors = [
+  '#2b193a','#40234e','#5b2b60','#753167','#92395c','#af464c',
+  '#ca5944','#df743e','#ef964e','#ffc36f','#ffdea3','#fff0d4','#fff9ef'
+];
 
-function drawCinematic(canvas, camera, time, preview = false) {
+function drawCinematic(canvas, camera, time, preview = false, version = viewerVersion) {
+  const workshopStyle = version === 3;
+  const colors = workshopStyle ? v3Colors : v2Colors;
   const w = canvas.clientWidth;
   const h = canvas.clientHeight;
   if (!w || !h) return;
@@ -740,13 +769,15 @@ function drawCinematic(canvas, camera, time, preview = false) {
 
   const cell = preview ? 4.25 : Math.max(4, Math.min(w,h) / 168);
   const row = cell * 1.33;
-  const cx = w * (preview ? .73 : .5);
-  const cy = h * .49;
+  // A slow camera drift adds depth while the viewer is idle.
+  const drift = preview || !workshopStyle ? 0 : Math.sin(time * .41) * Math.sin(time * .23);
+  const cx = w * (preview ? .73 : .5) + drift * h * .009;
+  const cy = h * .49 + (workshopStyle ? Math.sin(time * .32) * h * .006 : 0);
   const unit = Math.min(w / (preview ? 5.7 : 3.95), h / (preview ? 3.55 : 3.65)) * camera.zoom;
   const horizon = unit;
   const sp = Math.sin(camera.pitch);
   const cp = Math.cos(camera.pitch);
-  const roll = .02065 + Math.sin(camera.yaw) * .22;
+  const roll = .02065 + Math.sin(camera.yaw) * .22 + drift * .035;
   const sr = Math.sin(roll);
   const cr = Math.cos(roll);
   const lensWidth = 1.075 - .05 * sp * sp;
@@ -763,8 +794,8 @@ function drawCinematic(canvas, camera, time, preview = false) {
 
   const atmosphere = ctx.createRadialGradient(cx,cy,horizon * .8,cx,cy,unit * 3.15);
   atmosphere.addColorStop(0,'#4a211e00');
-  atmosphere.addColorStop(.14,'#74433b79');
-  atmosphere.addColorStop(.43,'#30171936');
+  atmosphere.addColorStop(.14,workshopStyle ? '#75453c65' : '#74433b79');
+  atmosphere.addColorStop(.43,workshopStyle ? '#45265042' : '#30171936');
   atmosphere.addColorStop(1,'#160c1400');
   ctx.fillStyle = atmosphere;
   ctx.fillRect(0,0,w,h);
@@ -793,9 +824,14 @@ function drawCinematic(canvas, camera, time, preview = false) {
     const secondary = (distance - separation) * .5;
     const angle = Math.atan2(y,x);
     const bright = star.grain > .88;
-    const bend = Math.exp(-distance / (lensRadius * .60));
+    const bend = Math.exp(-distance / (lensRadius * (workshopStyle ? .68 : .60)));
+    // A second, flatter distortion follows the projected disk plane.
+    const diskPull = workshopStyle ? .14 * Math.exp(-Math.abs(skyY) / (horizon * (.24 + .3 * Math.abs(sp))))
+      * Math.exp(-distance / (horizon * 2.3)) : 0;
+    const primaryX = x * primary / distance + skyY * sr * diskPull;
+    const primaryY = y * primary / distance - skyY * cr * diskPull;
     ctx.fillStyle = bright ? '#d4c4cd' : star.grain > .56 ? '#847383' : '#504652';
-    ctx.fillText(bright ? '+' : '.', cx + x * primary / distance, cy + y * primary / distance);
+    ctx.fillText(bright ? '+' : '.', cx + primaryX, cy + primaryY);
     if (bright && bend > .24) {
       ctx.fillStyle = '#9b859b';
       for (const offset of [-.11,-.055,.055,.11]) {
@@ -873,7 +909,7 @@ function drawCinematic(canvas, camera, time, preview = false) {
     const lat = Math.abs(sa);
     const width = (.30 + .29 * arcWeight) * (.36 + .64 * edge);
     const radius = 1.020 + point.spread * width * (.39 + .61 * lat);
-    const flow = a + time * (1.15 - point.spread * .46) + camera.yaw;
+    const flow = a + time * (workshopStyle ? 1.38 - point.spread * .72 : 1.15 - point.spread * .46) + camera.yaw;
     const streak = .47 + .31 * Math.sin(point.spread * 52 + Math.sin(flow * 4) * 1.85)
       + .18 * Math.sin(point.spread * 102 - flow * 11);
     const ridge = Math.exp(-point.spread * 10);
@@ -915,8 +951,10 @@ function drawCinematic(canvas, camera, time, preview = false) {
     const bands = .55 + .29 * Math.sin(r * 45 + Math.sin(a * 5) * 1.7)
       + .16 * Math.cos(r * 83 - a * 8);
     const filament = bands * (.61 + .39 * Math.sin(a * 5 - r * 7) ** 2);
+    const flow = point.angle - time * point.speed * 3;
+    const knots = workshopStyle ? (.5 + .5 * Math.cos(flow * 4 + r * 4 + Math.sin(flow * 3))) ** 4 : 0;
     const falloff = Math.exp(-(r - 1.18) * .66);
-    const light = (.045 + .51 * filament) * falloff * (.68 + .32 * point.grain)
+    const light = (.045 + .51 * filament + .25 * knots) * falloff * (.68 + .32 * point.grain)
       * (.94 + .17 * ca) * (z >= 0 ? 1.2 : .56);
     plot(x,y,z,light);
   }
@@ -956,6 +994,9 @@ function animate(now) {
     view.zoom = Math.abs(remaining) < .001
       ? targetZoom
       : view.zoom + remaining * (1 - Math.exp(-elapsed / 85));
+    const orbitBlend = 1 - Math.exp(-elapsed / 72);
+    view.yaw += (targetYaw - view.yaw) * orbitBlend;
+    view.pitch += (targetPitch - view.pitch) * orbitBlend;
     phase += elapsed / 1000;
     lastTime = now;
     render();
@@ -969,6 +1010,8 @@ function updateMotion() {
   if (!dialog.open) return;
   if (reducedMotion.matches) {
     view.zoom = targetZoom;
+    view.yaw = targetYaw;
+    view.pitch = targetPitch;
     render();
   } else {
     frame = requestAnimationFrame(animate);
@@ -976,11 +1019,18 @@ function updateMotion() {
 }
 reducedMotion.addEventListener('change', updateMotion);
 document.getElementById('reset').onclick = () => {
-  view.yaw = initial.yaw;
-  view.pitch = initial.pitch;
+  view.yaw = targetYaw = initial.yaw;
+  view.pitch = targetPitch = initial.pitch;
   targetZoom = initial.zoom;
   if (reducedMotion.matches) view.zoom = targetZoom;
   phase = 0;
+  render();
+};
+versionSwitch.onclick = () => {
+  viewerVersion = viewerVersion === 3 ? 2 : 3;
+  versionSwitch.textContent = viewerVersion === 3 ? 'V3 · Switch to V2' : 'V2 · Switch to V3';
+  targetYaw = view.yaw;
+  targetPitch = view.pitch;
   render();
 };
 document.getElementById('close').onclick = () => dialog.close();
@@ -1002,10 +1052,13 @@ dialog.addEventListener('close', () => {
   opener?.focus();
 });
 function rotate(dx, dy) {
-  const turn = Math.PI * 2;
-  view.yaw = (view.yaw + dx) % turn;
-  view.pitch = (view.pitch + dy) % turn;
-  render();
+  targetYaw += dx;
+  targetPitch += dy;
+  if (viewerVersion === 2 || reducedMotion.matches) {
+    view.yaw = targetYaw;
+    view.pitch = targetPitch;
+    render();
+  }
 }
 function zoom(factor) {
   targetZoom = Math.max(.66, Math.min(2.5, targetZoom * factor));
@@ -1043,7 +1096,7 @@ dialog.addEventListener('keydown', event => {
   else return;
   event.preventDefault();
 });
-new ResizeObserver(() => drawCinematic(thumbnail, initial, 0, true)).observe(thumbnail);
+new ResizeObserver(() => drawCinematic(thumbnail, initial, 0, true, 2)).observe(thumbnail);
 new ResizeObserver(() => { if (dialog.open) render(); }).observe(scene);
 </script>
 </body>

@@ -153,7 +153,12 @@ h2 {font-size:clamp(2rem,5vw,2.6rem)}
 .teaser strong {display:block;font:400 28px Georgia,serif}
 .teaser small {color:#dbb69d;font-size:.875rem}
 footer {display:flex;justify-content:space-between;align-items:center;margin-top:28px;padding:17px 0 25px;border-top:1px solid var(--line);color:var(--muted);font-size:.875rem}
-.footer-links {display:flex;align-items:center;gap:16px}
+.shell > footer {flex-wrap:wrap;gap:12px}
+.footer-links {display:flex;align-items:center;justify-content:flex-end;flex-wrap:wrap;gap:16px}
+.footer-email {white-space:nowrap}
+.footer-email .email-address {display:none}
+.footer-email:is(:hover,:focus-visible) .email-label {display:none}
+.footer-email:is(:hover,:focus-visible) .email-address {display:inline}
 .viewer {position:fixed;inset:0;width:100%;height:100%;max-width:none;max-height:none;margin:0;padding:0;border:0;background:#100e11;color:#fff1e6}
 .viewer::backdrop {background:#100e11}
 .viewer canvas {position:absolute;width:100%;height:100%;inset:0;touch-action:none;cursor:grab}
@@ -326,7 +331,7 @@ footer {display:flex;justify-content:space-between;align-items:center;margin-top
       </article>
     </section>
   </main>
-  <footer><span>Saif Yusuff</span><div class="footer-links"><a href="https://github.com/UhhSaif">GitHub</a><a href="https://www.linkedin.com/in/saif-yusuff/" target="_blank" rel="noopener">LinkedIn</a><a href="mailto:saifyusuff2@gmail.com">Email</a></div></footer>
+  <footer><span>Saif Yusuff</span><div class="footer-links"><a href="https://github.com/UhhSaif" target="_blank" rel="noopener">GitHub</a><a href="https://www.linkedin.com/in/saif-yusuff/" target="_blank" rel="noopener">LinkedIn</a><a class="footer-email" href="mailto:saifyusuff2@gmail.com" aria-label="Email saifyusuff2@gmail.com"><span class="email-label">Email</span><span class="email-address">saifyusuff2@gmail.com</span></a></div></footer>
 </div>
 <dialog class="viewer" aria-label="Black Hole">
   <canvas id="scene" tabindex="0" aria-label="Interactive ASCII black hole" aria-describedby="viewer-help"></canvas>
